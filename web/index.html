@@ -1,0 +1,721 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>
+try { document.documentElement.dataset.theme=localStorage.getItem('cropwise-theme') || (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'); } catch {}
+</script>
+<title>CropWise | Crop recommendation</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#19382a;background:#f5f6ef;font:16px/1.5 system-ui,sans-serif}
+header{background:#fff;border-bottom:1px solid #e2e6dd}
+nav,main{width:min(1120px,92%);margin:auto}
+nav,.brand,button,.row,h2,.actions,.answer{display:flex;align-items:center;gap:10px}
+nav,.row,.actions{justify-content:space-between}
+nav{height:72px}
+.brand{font: bold 28px Georgia,serif;letter-spacing:-1px;color:#155537;text-decoration:none;gap:4px}
+button{border:none;color:#215939;background:transparent;padding:9px 10px;font:600 14px system-ui;cursor:pointer;justify-content:center;border-radius:10px}
+button:hover{background:#edf4e6}
+button:focus-visible,a:focus-visible{outline:3px solid #98bc55}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.brand svg{width:38px;height:38px;fill:currentColor;stroke:none}
+.hero{margin:24px 0 20px;border-radius:23px;background:linear-gradient(90deg,#062c1ce8,#0a302093 41%,transparent 84%),var(--field) 66% center/cover;padding:38px 42px;color:white}
+.eyebrow{font-size:11px;font-weight:750;letter-spacing:2px;color:#d5eeae;text-transform:uppercase}
+h1{font:normal clamp(40px,4.5vw,62px)/1.08 Georgia,serif;letter-spacing:-1.8px;margin:10px 0 12px}
+p{margin:0}
+.hero p{max-width:440px;text-wrap:balance}
+form,dialog,.answer{background:white;border:1px solid #dfe5d9;border-radius:22px;padding:26px 32px;box-shadow:0 5px 16px #14291305}
+h2,h3{margin:0}
+h2{font:normal 25px Georgia;letter-spacing:-.6px}
+h2 svg{color:#307345;width:24px;height:24px}
+h3{font:normal 29px Georgia}
+.sections{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:24px 0}
+section+section{border-left:1px solid #dee6db;padding-left:32px}
+section:first-child{padding-right:32px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px}
+label{font-size:14px;font-weight:550;display:block}
+.field{display:flex;align-items:center;border-radius:10px;border:1px solid #cfd9ce;margin-top:7px;background:#fcfdfa;padding-right:13px;color:#617464}
+.field:focus-within{border-color:#267549;box-shadow:0 0 0 3px #cfe9ce}
+input{width:100%;min-width:0;color:#143d27;font:500 16px system-ui;border:none;padding:12px;background:none;outline:none}
+input::placeholder{color:#849184;font-weight:400}
+.sample{background:#eef5e7;font-size:13px}
+.actions{border-top:1px solid #e1e8dd;padding-top:21px}
+.actions p,footer{font-size:13px;color:#58695d}
+.actions p{max-width:480px}
+.primary{font-size:16px;background:#165739;color:white;padding:15px 24px;gap:18px}
+.primary:hover{background:#0c432b}
+.answer{background:#e5f2d5;border-color:#c9dfb9;margin-bottom:18px;justify-content:space-between;scroll-margin:16px}
+.answer .eyebrow{color:#41643b}
+.answer strong{font:normal 36px Georgia;display:block;margin:6px 0}
+.answer.error{background:#fff2e1;color:#863815}
+.answer.error strong{font:600 16px system-ui}
+[hidden]{display:none!important}
+dialog{width:min(480px,94%);color:inherit;max-height:85vh}
+dialog::backdrop{background:#0a211b99}
+dialog p{margin-top:16px;font-size:15px}
+footer{padding:19px 0 26px;text-align:center}
+@media(max-width:850px){
+.sections{grid-template-columns:1fr;gap:24px}
+section+section,section:first-child{border:none;padding:0}
+.actions{flex-direction:column;align-items:stretch;gap:15px}
+.actions p{max-width:none}
+}
+@media(max-width:560px){
+nav{height:60px}.brand{font-size:23px}.brand svg{width:31px}
+.hero{margin:14px 0;padding:25px 18px;background-position:72% center;background-image:linear-gradient(90deg,#062c1ce8,#0a302059),var(--field)}
+.hero p{font-size:14px;max-width:265px}
+h1{font-size:37px}
+form,.answer,dialog{padding:18px 15px;border-radius:17px}
+h3{font-size:23px}h2{font-size:21px}
+.grid{gap:14px 10px;margin-top:14px}.sample{padding:9px;font-size:12px}
+input{padding:11px 8px}.field{padding-right:7px}
+.answer{align-items:flex-start;flex-direction:column}
+.actions button{padding:14px 6px;font-size:15px}
+}
+@media(max-width:365px){.row{flex-wrap:wrap}.grid{grid-template-columns:1fr}}
+</style>
+<style>
+:root{--accent:#155537;--soft:#eef5e7;--edge:#d9e3d6;--sub:#506757;--paper:white}
+:root[data-theme=dark]{color-scheme:dark;--accent:#bce8ad;--soft:#253e32;--edge:#385448;--sub:#b8cebf;--paper:#162920}
+[data-theme=dark] body{background:#0d1b15;color:#edf5ea}
+header,form,dialog{background:var(--paper);border-color:var(--edge)}
+dialog{color:inherit}
+[data-theme=dark] .field{background:#102019;color:#c5d9bd;border-color:var(--edge)}
+[data-theme=dark] input{color:white}
+[data-theme=dark] input::placeholder{color:#9aafa1}
+[data-theme=dark] .answer{background:#223e2a;border-color:#477651}
+[data-theme=dark] .answer.error{background:#472b22;color:#ffd6ba}
+[data-theme=dark] .answer .eyebrow{color:inherit}
+[data-theme=dark] .primary{background:#b5e48b;color:#132819}
+[data-theme=dark] .primary:hover{background:#c9efa7}
+button,.brand,h2 svg,dialog a{color:var(--accent)}
+.sample,button:hover,.menu a:hover,.home{background:var(--soft)}
+.primary{color:white}
+footer,.muted{color:var(--sub)}
+.actions,section+section{border-color:var(--edge)}
+.menu,.utilities,.pair,.entry,.links{display:flex;align-items:center;gap:6px}
+.menu a,.links a{color:var(--accent);font:600 14px system-ui;text-decoration:none;padding:9px 12px;border-radius:10px}
+.menu{margin-right:auto;margin-left:25px}
+.utilities{gap:12px}
+#theme{border:1px solid var(--edge)}
+#theme svg{width:18px;height:18px}
+#help{padding:8px}
+#exit{border-left:1px solid var(--edge);border-radius:0 8px 8px 0}
+.links{flex-wrap:wrap;margin-top:18px}
+.links a{background:var(--soft)}
+.links a:hover{text-decoration:underline}
+#directory{width:min(620px,94%);padding:0;overflow:hidden}
+.directory-body{padding:22px 22px 0}
+#list{overflow:auto;max-height:44vh;margin:0 20px 15px}
+#search{margin:14px 0 8px;border:1px solid var(--edge);border-radius:10px}
+#search:focus{outline:2px solid var(--accent)}
+.entry{justify-content:space-between;padding:11px 2px;border-bottom:1px solid var(--edge);font-size:15px}
+.entry small{display:block;color:var(--sub);font-size:13px}
+.entry button,.entry span{font-size:13px;flex-shrink:0}
+.entry span{color:var(--sub)}
+#ended{padding:80px 24px;text-align:center;border:1px solid var(--edge);background:var(--paper);border-radius:20px;margin:40px auto}
+#ended p{margin:14px 0 22px}
+#ended button{margin:auto}
+#confirm .pair{margin-top:20px;justify-content:flex-end}
+#confirm .primary{padding:12px 18px}
+.pair{flex-wrap:wrap}
+#notice{color:var(--accent);font-size:14px;margin-top:12px}
+#notice:empty{display:none}
+@media(max-width:880px){
+nav{flex-wrap:wrap;height:auto;padding:10px 0;gap:5px}
+.menu{order:3;width:100%;margin:0;justify-content:space-between}
+.utilities{gap:4px}
+.menu button,.menu a{font-size:13px;padding:8px}
+.answer{align-items:flex-start;flex-direction:column}
+}
+@media(max-width:480px){
+#help svg,.utilities svg{display:none}
+#theme,#exit,.menu button,.menu a{font-size:12px;padding:7px}
+.brand{font-size:22px}
+.menu{gap:0}
+.directory-body{padding:16px 14px 0}
+#list{margin:0 14px 10px}
+.entry{font-size:14px}
+.entry span,.entry button{font-size:12px}
+#list{max-height:40dvh}
+}
+@media(max-height:570px){ #directory{overflow:auto}#list{max-height:none}}
+</style>
+<style>#answer{padding:26px;background:var(--paper);border:1px solid var(--edge);border-radius:22px;margin:0 0 22px;scroll-margin-top:12px;outline:none}
+#answer p,#dashboard p{margin-top:10px;font-size:14px}
+#answer .row,.menu{flex-wrap:wrap}
+#retry{font-size:14px;padding:11px 16px}
+.caution{background:#fff0cb;color:#673d07;padding:12px;border-radius:10px}
+.ranking,.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(265px,100%),1fr));gap:14px;margin:18px 0 12px}
+.match{padding:16px;border:1px solid var(--edge);border-radius:16px;display:flex;align-items:center;gap:16px}
+.match:first-child,.metrics div{background:var(--soft)}
+.plant{object-fit:contain;width:clamp(76px,8vw,110px);height:auto;aspect-ratio:1;border-radius:14px}
+.scores{flex:1;min-width:0}
+.scores small{font-size:11px;text-transform:uppercase;font-weight:700;letter-spacing:1px;color:var(--sub)}
+.scores h3{font-size:23px;margin:4px 0;overflow-wrap:anywhere}
+.scores b{font-size:18px}
+.meter,.axis{background:var(--edge);height:8px;border-radius:8px;overflow:hidden;margin-top:6px}
+.meter i,.axis i{display:block;height:100%;background:#318351;border-radius:8px}
+details{margin-top:20px;padding-top:16px;border-top:1px solid var(--edge)}
+summary{cursor:pointer;font-weight:650;color:var(--accent)}
+.impact{max-width:850px;margin:16px auto}
+.effect{display:grid;grid-template-columns:110px 1fr 72px;align-items:center;gap:10px;margin:8px 0;font-size:14px}
+.effect b{text-align:right;font-variant-numeric:tabular-nums}
+.axis{position:relative;height:11px;margin:0;background:var(--soft)}
+.axis:after{content:'';position:absolute;left:50%;width:1px;height:100%;background:var(--sub)}
+.axis i{position:absolute}
+.axis .pos{left:50%}
+.axis .neg{right:50%;background:#ce752d}
+[data-theme=dark] .axis .pos,[data-theme=dark] .meter i{background:#9ad883}
+#dashboard{width:min(1080px,96%);padding:0 24px 24px}
+#dashboard>.row{position:sticky;top:0;background:var(--paper);padding:16px 0 10px;z-index:5}
+.metrics{grid-template-columns:repeat(4,1fr)}
+.metrics div{padding:14px;border-radius:12px;font-size:14px}
+.metrics b{display:block;font:30px Georgia;margin-top:6px}
+#dashboard h3{font-size:23px;margin-top:18px}
+.scroll{overflow:auto;max-height:49vh;margin-top:12px;isolation:isolate}
+table{width:100%;border-spacing:2px;font-size:13px;text-align:center;font-variant-numeric:tabular-nums}
+th{background:var(--paper);padding:5px;position:sticky;top:0;z-index:2}
+tbody th{left:0;top:auto;text-align:left;white-space:nowrap;z-index:1}
+thead th:first-child{left:0;z-index:3}
+.matrix thead th:not(:first-child){writing-mode:vertical-rl;vertical-align:bottom;text-align:left}
+td{min-width:33px;height:31px;color:var(--sub);background:var(--soft);border-radius:4px}
+td.hit{background:#196742;color:white}
+td.miss{background:#ffd58c;color:#5b3100}
+@media(max-width:970px){
+nav{height:auto;flex-wrap:wrap;padding:10px 0}
+.menu{order:3;margin:0;width:100%;justify-content:space-between}
+}
+@media(max-width:620px){
+#answer,#dashboard{padding:14px}
+#dashboard{padding-top:0}
+.metrics{grid-template-columns:1fr 1fr;gap:8px}
+.metrics div{font-size:12px;padding:10px}
+.metrics b{font-size:24px}
+.effect{grid-template-columns:85px 1fr 54px;font-size:12px;gap:5px}
+.match{padding:10px;gap:10px}
+.menu{justify-content:flex-start;gap:1px}
+.menu a,.menu button{padding:7px 6px}
+#help{padding:7px 5px}
+}
+</style>
+<style>
+#language{border-radius:10px;color:var(--accent);background:var(--paper);font:600 15px/1.6 system-ui,sans-serif;padding:7px 10px;border:1px solid var(--edge);max-width:100%;cursor:pointer}
+#language:focus-visible{outline:3px solid #93ba68}
+html:not(:lang(en)) :is(h1,h2,h3,.scores h3,.eyebrow,summary,button,.home){font-family:system-ui,sans-serif;letter-spacing:normal;line-height:1.55}
+html:not(:lang(en)) h1{font-size:clamp(29px,3.6vw,49px)}
+html:not(:lang(en)) .hero p{max-width:530px}
+html:not(:lang(en)) .effect{grid-template-columns:minmax(95px,23%) 1fr 62px}
+nav,.utilities,.actions,.row,.menu,.entry{flex-wrap:wrap}
+nav{height:auto;min-height:72px;padding:10px 0}
+nav .menu{margin-inline:0}
+.menu a,.menu button{padding-inline:8px}
+html:not(:lang(en)) .menu{order:3;width:100%;justify-content:space-between}
+html:not(:lang(en)) .metrics div{overflow-wrap:anywhere}
+[dir=rtl] .hero{background-image:linear-gradient(270deg,#062c1cea,#0a3020a0 55%,transparent),var(--field)}
+[dir=rtl] .hero p,[dir=rtl] button,[dir=rtl] .menu a,[dir=rtl] label{font-size:17px;line-height:1.9}
+[dir=rtl] .effect b,.axis,.scores b,.metrics b,.field,.brand,bdi{direction:ltr;unicode-bidi:isolate}
+[dir=rtl] .effect b,[dir=rtl] .scores b,[dir=rtl] .metrics b{display:block;text-align:right}
+[dir=rtl] .actions svg{transform:scaleX(-1)}
+[dir=rtl] .matrix thead th:not(:first-child){writing-mode:horizontal-tb;min-width:85px;text-align:center}
+[dir=rtl] th:first-child{left:auto;right:0}
+@media(min-width:851px){[dir=rtl] section:first-child{padding-right:0;padding-left:32px}[dir=rtl] section+section{border-left:0;padding-left:0;border-right:1px solid var(--edge);padding-right:32px}}
+@media(max-width:1180px){nav .menu{order:3;width:100%;justify-content:space-between}}
+@media(max-width:620px){
+.utilities{width:100%;justify-content:space-between;gap:4px}
+nav .brand{margin-inline:auto}
+#language{max-width:40%;padding:6px;font-size:14px}
+.menu button,.menu a{padding-inline:5px}
+html:not(:lang(en)) .menu{justify-content:center}
+html:not(:lang(en)) .hero p{font-size:15px;line-height:1.7}
+html:not(:lang(en)) .hero{background-image:linear-gradient(#062c1ca8,#062c1cba),var(--field)}
+html:not(:lang(en)) .grid{grid-template-columns:1fr}
+html:not(:lang(en)) .effect{font-size:12px;grid-template-columns:100px 1fr 53px}
+#directory{overflow:auto}
+#list{max-height:none}
+}
+</style><style>
+.weatherBox{background:var(--soft);padding:14px;border-radius:14px;margin-top:16px}
+#locate{background:var(--accent);color:var(--paper);min-height:46px;max-width:100%;white-space:normal;padding:10px 18px;touch-action:manipulation}
+#locate svg{flex-shrink:0}
+#locate:hover{filter:brightness(.92)}
+#weatherPrivacy,.rainNote,#weatherStatus{font-size:13px;line-height:1.65;color:var(--sub);overflow-wrap:anywhere}
+#weatherPrivacy,#weatherStatus:not(:empty){margin-top:9px}
+#weatherStatus{font-weight:650;color:var(--accent)}
+.rainNote{grid-column:1/-1}
+.rainNote a{color:var(--accent);white-space:nowrap}
+.sections section{min-width:0}
+button:disabled{opacity:.55;cursor:wait}
+@media(max-width:620px){
+#locate{width:100%;font-size:15px}
+#weatherPrivacy,.rainNote,#weatherStatus{font-size:14px}
+}
+</style></head>
+<body>
+<header><nav>
+<a href="./" class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M19 36C20 18 9 20 4 11Q2 30 17 30L17 36M20 36Q20 21 30 13Q23 22 23 26Q38 24 36 3Q17 7 19 23Z"/></svg>CropWise</a>
+<div class="menu">
+<a class="home" href="./">Home</a>
+<button data-open="directory">Crops</button>
+<button data-open="dashboard">Performance</button>
+<button data-open="contact">Contact</button>
+<button id="help" data-open="instructions"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2L12 12.5V14m0 3h.01"/></svg>How it works</button>
+</div>
+<div class="utilities"><select id="language" aria-label="Language" dir="ltr">
+<option value="en" lang="en">English</option><option value="hi" lang="hi">हिन्दी</option><option value="te" lang="te">తెలుగు</option><option value="ur" lang="ur" dir="rtl">اردو</option><option value="ta" lang="ta">தமிழ்</option></select><button id="theme" aria-label="Switch theme"></button>
+<button id="exit" data-open="confirm"><svg viewBox="0 0 24 24"><path d="M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5"/></svg>Exit</button></div></nav></header>
+<main><div id="workspace">
+<div class="hero"><div class="eyebrow">Crop recommendation</div>
+<h1>What should you grow?</h1>
+<p>Enter your soil and weather readings to find the closest match among 22 crops.</p></div>
+
+<div hidden id="answer" tabindex="-1" role="region" aria-label="Prediction result">
+<div class="row"><h2>Crop matches</h2>
+<div class="pair"><button type="button" onclick="document.querySelector('input').focus()">Edit readings</button>
+<button type="button" id="retry" class="primary">Try another crop</button></div></div>
+
+<p id="outlier" data-fields="-" class="caution">Outside the training range for -. Predictions for these readings may be unreliable.</p>
+<div class="ranking">
+
+<div class="match"><img class="plant" width="110" height="110" alt="">
+<div class="scores"><small>Top match</small><h3>-</h3>
+<b>0.0%</b>
+<div class="meter"><i style="width:0%"></i></div></div></div>
+
+<div class="match"><img class="plant" width="110" height="110" alt="">
+<div class="scores"><small>Rank 2</small><h3>-</h3>
+<b>0.0%</b>
+<div class="meter"><i style="width:0%"></i></div></div></div>
+
+<div class="match"><img class="plant" width="110" height="110" alt="">
+<div class="scores"><small>Rank 3</small><h3>-</h3>
+<b>0.0%</b>
+<div class="meter"><i style="width:0%"></i></div></div></div>
+
+</div>
+<p class="muted">Up to three crops are shown, ranked by Random Forest probability. Zero scores are omitted. These scores do not estimate harvest success.</p>
+<details open><summary id="why" data-crop="-">Why -? &nbsp;·&nbsp; SHAP explanation</summary>
+<p><span>Reference score</span> <b>0.00%</b> · <span>Your score</span> <b>0.00%</b></p>
+<p class="muted">Each bar shows the change in percentage points. Left lowers the score, right raises it.</p>
+<div class="impact">
+
+
+<div class="effect"><span>-</span><div class="axis"><i class="pos" style="width:0.0%"></i></div><b>+0.00</b></div>
+
+<div class="effect"><span>-</span><div class="axis"><i class="pos" style="width:0.0%"></i></div><b>+0.00</b></div>
+
+<div class="effect"><span>-</span><div class="axis"><i class="pos" style="width:0.0%"></i></div><b>+0.00</b></div>
+
+<div class="effect"><span>-</span><div class="axis"><i class="pos" style="width:0.0%"></i></div><b>+0.00</b></div>
+
+<div class="effect"><span>-</span><div class="axis"><i class="pos" style="width:0.0%"></i></div><b>+0.00</b></div>
+
+<div class="effect"><span>-</span><div class="axis"><i class="pos" style="width:0.0%"></i></div><b>+0.00</b></div>
+
+<div class="effect"><span>-</span><div class="axis"><i class="pos" style="width:0.0%"></i></div><b>+0.00</b></div>
+
+</div>
+<p class="muted">Interventional SHAP compares all 128 combinations of the seven features against 64 training rows. The bars explain the model’s score. They do not establish cause and effect.</p>
+</details>
+
+</div>
+
+
+<form onsubmit="return false" id="readings">
+<div class="row"><h3>Field readings</h3><button type="button" class="sample" id="sample">Use sample data</button></div>
+<div id="notice" role="status"></div><div class="sections">
+<section><h2><svg viewBox="0 0 24 24"><path d="M12 17V9m0 4Q3 13 3 5q9 0 9 8Zm0-3q0-8 9-8 0 8-9 8ZM2 19q10-5 20 0M5 22q7-3 14 0"/></svg>Soil conditions</h2>
+<div class="grid">
+
+<label>Nitrogen
+<span class="field"><input name="Nitrogen" type="number" inputmode="decimal" required step="any"
+min="0" 
+placeholder="e.g. 90" data-field="Nitrogen" data-example="90" value="" aria-label="Nitrogen N"><span>N</span></span></label>
+
+
+<label>Phosphorus
+<span class="field"><input name="Phosporus" type="number" inputmode="decimal" required step="any"
+min="0" 
+placeholder="e.g. 42" data-field="Phosphorus" data-example="42" value="" aria-label="Phosphorus P"><span>P</span></span></label>
+
+
+<label>Potassium
+<span class="field"><input name="Potassium" type="number" inputmode="decimal" required step="any"
+min="0" 
+placeholder="e.g. 43" data-field="Potassium" data-example="43" value="" aria-label="Potassium K"><span>K</span></span></label>
+
+
+<label>Soil pH
+<span class="field"><input name="Ph" type="number" inputmode="decimal" required step="any"
+min="0" max="14"
+placeholder="e.g. 6.5" data-field="Soil pH" data-example="6.5" value="" aria-label="Soil pH pH"><span>pH</span></span></label>
+
+</div></section>
+<section><h2><svg viewBox="0 0 24 24"><path d="M12 2v2M3 11H1m4-7 2 2m12-2-2 2M6 14a6 6 0 0 1 11-5m-6 11a4 4 0 1 1 0-8 5 5 0 0 1 10 2 3 3 0 0 1-1 6Z"/></svg>Weather conditions</h2>
+<div class="weatherBox">
+<button type="button" id="locate" aria-describedby="weatherPrivacy">
+<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3"/></svg>
+<span id="weatherAction">Use my location</span></button>
+<p id="weatherPrivacy">Shares your approximate location with Open-Meteo to fill current temperature, humidity and rain for the last 30 complete days.</p>
+<p role="status" id="weatherStatus" aria-live="polite"></p>
+</div>
+<div class="grid">
+
+<label>Temperature
+<span class="field"><input name="Temperature" type="number" inputmode="text" required step="any"
+ 
+placeholder="e.g. 20.87" data-field="Temperature" data-example="20.87" value="" aria-label="Temperature °C"><span>°C</span></span></label>
+
+
+<label>Humidity
+<span class="field"><input name="Humidity" type="number" inputmode="decimal" required step="any"
+min="0" max="100"
+placeholder="e.g. 82" data-field="Humidity" data-example="82" value="" aria-label="Humidity %"><span>%</span></span></label>
+
+<div style="grid-column:1/-1">
+<label>Rainfall
+<span class="field"><input name="Rainfall" type="number" inputmode="decimal" required step="any"
+min="0" 
+placeholder="e.g. 202.93" data-field="Rainfall" data-example="202.93" value="" aria-label="Rainfall mm"><span>mm</span></span></label>
+</div>
+<div class="rainNote"><span>The training data has no rainfall period. Review the 30-day estimate before predicting.</span> <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo ↗</a></div>
+</div></section>
+</div>
+<div class="actions"><button type="button" id="clear"><svg viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1 7M3 4v6h6"/></svg>Clear fields</button>
+<button class="primary" type="submit">Get recommendation <svg viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button></div>
+</form>
+</div>
+<div hidden id="ended"><h2 style="display:block">Session ended</h2><p>Your readings have been cleared. You can close this tab or start again.</p>
+<button class="primary" onclick="location.replace('./')">Start again</button></div>
+<footer>For learning and planning. Check local soil and climate conditions before planting.</footer>
+</main>
+<dialog id="dashboard" aria-labelledby="dash-title">
+<div class="row"><h2 id="dash-title">Model performance</h2><button data-close aria-label="Close dashboard">✕</button></div>
+<p>Random Forest × 100 · <span>Training rows</span> 1760 · <span>Test rows</span> 440</p>
+<div class="metrics"><div>Accuracy<b>99.32%</b></div><div>Macro precision<b>99.26%</b></div><div>Macro recall<b>99.33%</b></div><div>Macro F1<b>99.26%</b></div></div>
+<p><span>Correct predictions</span> <bdi>437/440</bdi> Macro scores give each crop equal weight.</p>
+<p class="muted">One 80/20 random split with seed 42. Field performance may differ.</p>
+<h3>Confusion matrix</h3>
+<p class="muted">Rows show actual crops and columns show predictions. Green marks correct predictions, amber marks errors. Scroll to view all crops.</p>
+<div class="scroll" role="region" aria-label="Scrollable confusion matrix" tabindex="0">
+<table class="matrix" aria-label="Actual versus predicted crop counts"><thead><tr><th scope="col">Actual ↓</th><th scope="col">Apple</th><th scope="col">Banana</th><th scope="col">Black gram</th><th scope="col">Gram (Chickpea)</th><th scope="col">Coconut</th><th scope="col">Coffee</th><th scope="col">Cotton</th><th scope="col">Grapes</th><th scope="col">Jute</th><th scope="col">Kidney beans</th><th scope="col">Lentil</th><th scope="col">Maize</th><th scope="col">Mango</th><th scope="col">Moth beans</th><th scope="col">Mung bean</th><th scope="col">Muskmelon</th><th scope="col">Orange</th><th scope="col">Papaya</th><th scope="col">Pigeon pea</th><th scope="col">Pomegranate</th><th scope="col">Rice</th><th scope="col">Watermelon</th></tr></thead>
+<tbody><tr><th scope="row">Apple</th>
+<td class="hit" title="Apple → Apple (23)">23</td><td class="" title="Apple → Banana (0)">0</td><td class="" title="Apple → Black gram (0)">0</td><td class="" title="Apple → Gram (Chickpea) (0)">0</td><td class="" title="Apple → Coconut (0)">0</td><td class="" title="Apple → Coffee (0)">0</td><td class="" title="Apple → Cotton (0)">0</td><td class="" title="Apple → Grapes (0)">0</td><td class="" title="Apple → Jute (0)">0</td><td class="" title="Apple → Kidney beans (0)">0</td><td class="" title="Apple → Lentil (0)">0</td><td class="" title="Apple → Maize (0)">0</td><td class="" title="Apple → Mango (0)">0</td><td class="" title="Apple → Moth beans (0)">0</td><td class="" title="Apple → Mung bean (0)">0</td><td class="" title="Apple → Muskmelon (0)">0</td><td class="" title="Apple → Orange (0)">0</td><td class="" title="Apple → Papaya (0)">0</td><td class="" title="Apple → Pigeon pea (0)">0</td><td class="" title="Apple → Pomegranate (0)">0</td><td class="" title="Apple → Rice (0)">0</td><td class="" title="Apple → Watermelon (0)">0</td>
+</tr><tr><th scope="row">Banana</th>
+<td class="" title="Banana → Apple (0)">0</td><td class="hit" title="Banana → Banana (21)">21</td><td class="" title="Banana → Black gram (0)">0</td><td class="" title="Banana → Gram (Chickpea) (0)">0</td><td class="" title="Banana → Coconut (0)">0</td><td class="" title="Banana → Coffee (0)">0</td><td class="" title="Banana → Cotton (0)">0</td><td class="" title="Banana → Grapes (0)">0</td><td class="" title="Banana → Jute (0)">0</td><td class="" title="Banana → Kidney beans (0)">0</td><td class="" title="Banana → Lentil (0)">0</td><td class="" title="Banana → Maize (0)">0</td><td class="" title="Banana → Mango (0)">0</td><td class="" title="Banana → Moth beans (0)">0</td><td class="" title="Banana → Mung bean (0)">0</td><td class="" title="Banana → Muskmelon (0)">0</td><td class="" title="Banana → Orange (0)">0</td><td class="" title="Banana → Papaya (0)">0</td><td class="" title="Banana → Pigeon pea (0)">0</td><td class="" title="Banana → Pomegranate (0)">0</td><td class="" title="Banana → Rice (0)">0</td><td class="" title="Banana → Watermelon (0)">0</td>
+</tr><tr><th scope="row">Black gram</th>
+<td class="" title="Black gram → Apple (0)">0</td><td class="" title="Black gram → Banana (0)">0</td><td class="hit" title="Black gram → Black gram (20)">20</td><td class="" title="Black gram → Gram (Chickpea) (0)">0</td><td class="" title="Black gram → Coconut (0)">0</td><td class="" title="Black gram → Coffee (0)">0</td><td class="" title="Black gram → Cotton (0)">0</td><td class="" title="Black gram → Grapes (0)">0</td><td class="" title="Black gram → Jute (0)">0</td><td class="" title="Black gram → Kidney beans (0)">0</td><td class="" title="Black gram → Lentil (0)">0</td><td class="" title="Black gram → Maize (0)">0</td><td class="" title="Black gram → Mango (0)">0</td><td class="" title="Black gram → Moth beans (0)">0</td><td class="" title="Black gram → Mung bean (0)">0</td><td class="" title="Black gram → Muskmelon (0)">0</td><td class="" title="Black gram → Orange (0)">0</td><td class="" title="Black gram → Papaya (0)">0</td><td class="" title="Black gram → Pigeon pea (0)">0</td><td class="" title="Black gram → Pomegranate (0)">0</td><td class="" title="Black gram → Rice (0)">0</td><td class="" title="Black gram → Watermelon (0)">0</td>
+</tr><tr><th scope="row">Gram (Chickpea)</th>
+<td class="" title="Gram (Chickpea) → Apple (0)">0</td><td class="" title="Gram (Chickpea) → Banana (0)">0</td><td class="" title="Gram (Chickpea) → Black gram (0)">0</td><td class="hit" title="Gram (Chickpea) → Gram (Chickpea) (26)">26</td><td class="" title="Gram (Chickpea) → Coconut (0)">0</td><td class="" title="Gram (Chickpea) → Coffee (0)">0</td><td class="" title="Gram (Chickpea) → Cotton (0)">0</td><td class="" title="Gram (Chickpea) → Grapes (0)">0</td><td class="" title="Gram (Chickpea) → Jute (0)">0</td><td class="" title="Gram (Chickpea) → Kidney beans (0)">0</td><td class="" title="Gram (Chickpea) → Lentil (0)">0</td><td class="" title="Gram (Chickpea) → Maize (0)">0</td><td class="" title="Gram (Chickpea) → Mango (0)">0</td><td class="" title="Gram (Chickpea) → Moth beans (0)">0</td><td class="" title="Gram (Chickpea) → Mung bean (0)">0</td><td class="" title="Gram (Chickpea) → Muskmelon (0)">0</td><td class="" title="Gram (Chickpea) → Orange (0)">0</td><td class="" title="Gram (Chickpea) → Papaya (0)">0</td><td class="" title="Gram (Chickpea) → Pigeon pea (0)">0</td><td class="" title="Gram (Chickpea) → Pomegranate (0)">0</td><td class="" title="Gram (Chickpea) → Rice (0)">0</td><td class="" title="Gram (Chickpea) → Watermelon (0)">0</td>
+</tr><tr><th scope="row">Coconut</th>
+<td class="" title="Coconut → Apple (0)">0</td><td class="" title="Coconut → Banana (0)">0</td><td class="" title="Coconut → Black gram (0)">0</td><td class="" title="Coconut → Gram (Chickpea) (0)">0</td><td class="hit" title="Coconut → Coconut (27)">27</td><td class="" title="Coconut → Coffee (0)">0</td><td class="" title="Coconut → Cotton (0)">0</td><td class="" title="Coconut → Grapes (0)">0</td><td class="" title="Coconut → Jute (0)">0</td><td class="" title="Coconut → Kidney beans (0)">0</td><td class="" title="Coconut → Lentil (0)">0</td><td class="" title="Coconut → Maize (0)">0</td><td class="" title="Coconut → Mango (0)">0</td><td class="" title="Coconut → Moth beans (0)">0</td><td class="" title="Coconut → Mung bean (0)">0</td><td class="" title="Coconut → Muskmelon (0)">0</td><td class="" title="Coconut → Orange (0)">0</td><td class="" title="Coconut → Papaya (0)">0</td><td class="" title="Coconut → Pigeon pea (0)">0</td><td class="" title="Coconut → Pomegranate (0)">0</td><td class="" title="Coconut → Rice (0)">0</td><td class="" title="Coconut → Watermelon (0)">0</td>
+</tr><tr><th scope="row">Coffee</th>
+<td class="" title="Coffee → Apple (0)">0</td><td class="" title="Coffee → Banana (0)">0</td><td class="" title="Coffee → Black gram (0)">0</td><td class="" title="Coffee → Gram (Chickpea) (0)">0</td><td class="" title="Coffee → Coconut (0)">0</td><td class="hit" title="Coffee → Coffee (17)">17</td><td class="" title="Coffee → Cotton (0)">0</td><td class="" title="Coffee → Grapes (0)">0</td><td class="" title="Coffee → Jute (0)">0</td><td class="" title="Coffee → Kidney beans (0)">0</td><td class="" title="Coffee → Lentil (0)">0</td><td class="" title="Coffee → Maize (0)">0</td><td class="" title="Coffee → Mango (0)">0</td><td class="" title="Coffee → Moth beans (0)">0</td><td class="" title="Coffee → Mung bean (0)">0</td><td class="" title="Coffee → Muskmelon (0)">0</td><td class="" title="Coffee → Orange (0)">0</td><td class="" title="Coffee → Papaya (0)">0</td><td class="" title="Coffee → Pigeon pea (0)">0</td><td class="" title="Coffee → Pomegranate (0)">0</td><td class="" title="Coffee → Rice (0)">0</td><td class="" title="Coffee → Watermelon (0)">0</td>
+</tr><tr><th scope="row">Cotton</th>
+<td class="" title="Cotton → Apple (0)">0</td><td class="" title="Cotton → Banana (0)">0</td><td class="" title="Cotton → Black gram (0)">0</td><td class="" title="Cotton → Gram (Chickpea) (0)">0</td><td class="" title="Cotton → Coconut (0)">0</td><td class="" title="Cotton → Coffee (0)">0</td><td class="hit" title="Cotton → Cotton (17)">17</td><td class="" title="Cotton → Grapes (0)">0</td><td class="" title="Cotton → Jute (0)">0</td><td class="" title="Cotton → Kidney beans (0)">0</td><td class="" title="Cotton → Lentil (0)">0</td><td class="" title="Cotton → Maize (0)">0</td><td class="" title="Cotton → Mango (0)">0</td><td class="" title="Cotton → Moth beans (0)">0</td><td class="" title="Cotton → Mung bean (0)">0</td><td class="" title="Cotton → Muskmelon (0)">0</td><td class="" title="Cotton → Orange (0)">0</td><td class="" title="Cotton → Papaya (0)">0</td><td class="" title="Cotton → Pigeon pea (0)">0</td><td class="" title="Cotton → Pomegranate (0)">0</td><td class="" title="Cotton → Rice (0)">0</td><td class="" title="Cotton → Watermelon (0)">0</td>
+</tr><tr><th scope="row">Grapes</th>
+<td class="" title="Grapes → Apple (0)">0</td><td class="" title="Grapes → Banana (0)">0</td><td class="" title="Grapes → Black gram (0)">0</td><td class="" title="Grapes → Gram (Chickpea) (0)">0</td><td class="" title="Grapes → Coconut (0)">0</td><td class="" title="Grapes → Coffee (0)">0</td><td class="" title="Grapes → Cotton (0)">0</td><td class="hit" title="Grapes → Grapes (14)">14</td><td class="" title="Grapes → Jute (0)">0</td><td class="" title="Grapes → Kidney beans (0)">0</td><td class="" title="Grapes → Lentil (0)">0</td><td class="" title="Grapes → Maize (0)">0</td><td class="" title="Grapes → Mango (0)">0</td><td class="" title="Grapes → Moth beans (0)">0</td><td class="" title="Grapes → Mung bean (0)">0</td><td class="" title="Grapes → Muskmelon (0)">0</td><td class="" title="Grapes → Orange (0)">0</td><td class="" title="Grapes → Papaya (0)">0</td><td class="" title="Grapes → Pigeon pea (0)">0</td><td class="" title="Grapes → Pomegranate (0)">0</td><td class="" title="Grapes → Rice (0)">0</td><td class="" title="Grapes → Watermelon (0)">0</td>
+</tr><tr><th scope="row">Jute</th>
+<td class="" title="Jute → Apple (0)">0</td><td class="" title="Jute → Banana (0)">0</td><td class="" title="Jute → Black gram (0)">0</td><td class="" title="Jute → Gram (Chickpea) (0)">0</td><td class="" title="Jute → Coconut (0)">0</td><td class="" title="Jute → Coffee (0)">0</td><td class="" title="Jute → Cotton (0)">0</td><td class="" title="Jute → Grapes (0)">0</td><td class="hit" title="Jute → Jute (23)">23</td><td class="" title="Jute → Kidney beans (0)">0</td><td class="" title="Jute → Lentil (0)">0</td><td class="" title="Jute → Maize (0)">0</td><td class="" title="Jute → Mango (0)">0</td><td class="" title="Jute → Moth beans (0)">0</td><td class="" title="Jute → Mung bean (0)">0</td><td class="" title="Jute → Muskmelon (0)">0</td><td class="" title="Jute → Orange (0)">0</td><td class="" title="Jute → Papaya (0)">0</td><td class="" title="Jute → Pigeon pea (0)">0</td><td class="" title="Jute → Pomegranate (0)">0</td><td class="" title="Jute → Rice (0)">0</td><td class="" title="Jute → Watermelon (0)">0</td>
+</tr><tr><th scope="row">Kidney beans</th>
+<td class="" title="Kidney beans → Apple (0)">0</td><td class="" title="Kidney beans → Banana (0)">0</td><td class="" title="Kidney beans → Black gram (0)">0</td><td class="" title="Kidney beans → Gram (Chickpea) (0)">0</td><td class="" title="Kidney beans → Coconut (0)">0</td><td class="" title="Kidney beans → Coffee (0)">0</td><td class="" title="Kidney beans → Cotton (0)">0</td><td class="" title="Kidney beans → Grapes (0)">0</td><td class="" title="Kidney beans → Jute (0)">0</td><td class="hit" title="Kidney beans → Kidney beans (20)">20</td><td class="" title="Kidney beans → Lentil (0)">0</td><td class="" title="Kidney beans → Maize (0)">0</td><td class="" title="Kidney beans → Mango (0)">0</td><td class="" title="Kidney beans → Moth beans (0)">0</td><td class="" title="Kidney beans → Mung bean (0)">0</td><td class="" title="Kidney beans → Muskmelon (0)">0</td><td class="" title="Kidney beans → Orange (0)">0</td><td class="" title="Kidney beans → Papaya (0)">0</td><td class="" title="Kidney beans → Pigeon pea (0)">0</td><td class="" title="Kidney beans → Pomegranate (0)">0</td><td class="" title="Kidney beans → Rice (0)">0</td><td class="" title="Kidney beans → Watermelon (0)">0</td>
+</tr><tr><th scope="row">Lentil</th>
+<td class="" title="Lentil → Apple (0)">0</td><td class="" title="Lentil → Banana (0)">0</td><td class="" title="Lentil → Black gram (0)">0</td><td class="" title="Lentil → Gram (Chickpea) (0)">0</td><td class="" title="Lentil → Coconut (0)">0</td><td class="" title="Lentil → Coffee (0)">0</td><td class="" title="Lentil → Cotton (0)">0</td><td class="" title="Lentil → Grapes (0)">0</td><td class="" title="Lentil → Jute (0)">0</td><td class="" title="Lentil → Kidney beans (0)">0</td><td class="hit" title="Lentil → Lentil (11)">11</td><td class="" title="Lentil → Maize (0)">0</td><td class="" title="Lentil → Mango (0)">0</td><td class="" title="Lentil → Moth beans (0)">0</td><td class="" title="Lentil → Mung bean (0)">0</td><td class="" title="Lentil → Muskmelon (0)">0</td><td class="" title="Lentil → Orange (0)">0</td><td class="" title="Lentil → Papaya (0)">0</td><td class="" title="Lentil → Pigeon pea (0)">0</td><td class="" title="Lentil → Pomegranate (0)">0</td><td class="" title="Lentil → Rice (0)">0</td><td class="" title="Lentil → Watermelon (0)">0</td>
+</tr><tr><th scope="row">Maize</th>
+<td class="" title="Maize → Apple (0)">0</td><td class="" title="Maize → Banana (0)">0</td><td class="" title="Maize → Black gram (0)">0</td><td class="" title="Maize → Gram (Chickpea) (0)">0</td><td class="" title="Maize → Coconut (0)">0</td><td class="" title="Maize → Coffee (0)">0</td><td class="" title="Maize → Cotton (0)">0</td><td class="" title="Maize → Grapes (0)">0</td><td class="" title="Maize → Jute (0)">0</td><td class="" title="Maize → Kidney beans (0)">0</td><td class="" title="Maize → Lentil (0)">0</td><td class="hit" title="Maize → Maize (21)">21</td><td class="" title="Maize → Mango (0)">0</td><td class="" title="Maize → Moth beans (0)">0</td><td class="" title="Maize → Mung bean (0)">0</td><td class="" title="Maize → Muskmelon (0)">0</td><td class="" title="Maize → Orange (0)">0</td><td class="" title="Maize → Papaya (0)">0</td><td class="" title="Maize → Pigeon pea (0)">0</td><td class="" title="Maize → Pomegranate (0)">0</td><td class="" title="Maize → Rice (0)">0</td><td class="" title="Maize → Watermelon (0)">0</td>
+</tr><tr><th scope="row">Mango</th>
+<td class="" title="Mango → Apple (0)">0</td><td class="" title="Mango → Banana (0)">0</td><td class="" title="Mango → Black gram (0)">0</td><td class="" title="Mango → Gram (Chickpea) (0)">0</td><td class="" title="Mango → Coconut (0)">0</td><td class="" title="Mango → Coffee (0)">0</td><td class="" title="Mango → Cotton (0)">0</td><td class="" title="Mango → Grapes (0)">0</td><td class="" title="Mango → Jute (0)">0</td><td class="" title="Mango → Kidney beans (0)">0</td><td class="" title="Mango → Lentil (0)">0</td><td class="" title="Mango → Maize (0)">0</td><td class="hit" title="Mango → Mango (19)">19</td><td class="" title="Mango → Moth beans (0)">0</td><td class="" title="Mango → Mung bean (0)">0</td><td class="" title="Mango → Muskmelon (0)">0</td><td class="" title="Mango → Orange (0)">0</td><td class="" title="Mango → Papaya (0)">0</td><td class="" title="Mango → Pigeon pea (0)">0</td><td class="" title="Mango → Pomegranate (0)">0</td><td class="" title="Mango → Rice (0)">0</td><td class="" title="Mango → Watermelon (0)">0</td>
+</tr><tr><th scope="row">Moth beans</th>
+<td class="" title="Moth beans → Apple (0)">0</td><td class="" title="Moth beans → Banana (0)">0</td><td class="" title="Moth beans → Black gram (0)">0</td><td class="" title="Moth beans → Gram (Chickpea) (0)">0</td><td class="" title="Moth beans → Coconut (0)">0</td><td class="" title="Moth beans → Coffee (0)">0</td><td class="" title="Moth beans → Cotton (0)">0</td><td class="" title="Moth beans → Grapes (0)">0</td><td class="" title="Moth beans → Jute (0)">0</td><td class="" title="Moth beans → Kidney beans (0)">0</td><td class="miss" title="Moth beans → Lentil (1)">1</td><td class="" title="Moth beans → Maize (0)">0</td><td class="" title="Moth beans → Mango (0)">0</td><td class="hit" title="Moth beans → Moth beans (23)">23</td><td class="" title="Moth beans → Mung bean (0)">0</td><td class="" title="Moth beans → Muskmelon (0)">0</td><td class="" title="Moth beans → Orange (0)">0</td><td class="" title="Moth beans → Papaya (0)">0</td><td class="" title="Moth beans → Pigeon pea (0)">0</td><td class="" title="Moth beans → Pomegranate (0)">0</td><td class="" title="Moth beans → Rice (0)">0</td><td class="" title="Moth beans → Watermelon (0)">0</td>
+</tr><tr><th scope="row">Mung bean</th>
+<td class="" title="Mung bean → Apple (0)">0</td><td class="" title="Mung bean → Banana (0)">0</td><td class="" title="Mung bean → Black gram (0)">0</td><td class="" title="Mung bean → Gram (Chickpea) (0)">0</td><td class="" title="Mung bean → Coconut (0)">0</td><td class="" title="Mung bean → Coffee (0)">0</td><td class="" title="Mung bean → Cotton (0)">0</td><td class="" title="Mung bean → Grapes (0)">0</td><td class="" title="Mung bean → Jute (0)">0</td><td class="" title="Mung bean → Kidney beans (0)">0</td><td class="" title="Mung bean → Lentil (0)">0</td><td class="" title="Mung bean → Maize (0)">0</td><td class="" title="Mung bean → Mango (0)">0</td><td class="" title="Mung bean → Moth beans (0)">0</td><td class="hit" title="Mung bean → Mung bean (19)">19</td><td class="" title="Mung bean → Muskmelon (0)">0</td><td class="" title="Mung bean → Orange (0)">0</td><td class="" title="Mung bean → Papaya (0)">0</td><td class="" title="Mung bean → Pigeon pea (0)">0</td><td class="" title="Mung bean → Pomegranate (0)">0</td><td class="" title="Mung bean → Rice (0)">0</td><td class="" title="Mung bean → Watermelon (0)">0</td>
+</tr><tr><th scope="row">Muskmelon</th>
+<td class="" title="Muskmelon → Apple (0)">0</td><td class="" title="Muskmelon → Banana (0)">0</td><td class="" title="Muskmelon → Black gram (0)">0</td><td class="" title="Muskmelon → Gram (Chickpea) (0)">0</td><td class="" title="Muskmelon → Coconut (0)">0</td><td class="" title="Muskmelon → Coffee (0)">0</td><td class="" title="Muskmelon → Cotton (0)">0</td><td class="" title="Muskmelon → Grapes (0)">0</td><td class="" title="Muskmelon → Jute (0)">0</td><td class="" title="Muskmelon → Kidney beans (0)">0</td><td class="" title="Muskmelon → Lentil (0)">0</td><td class="" title="Muskmelon → Maize (0)">0</td><td class="" title="Muskmelon → Mango (0)">0</td><td class="" title="Muskmelon → Moth beans (0)">0</td><td class="" title="Muskmelon → Mung bean (0)">0</td><td class="hit" title="Muskmelon → Muskmelon (17)">17</td><td class="" title="Muskmelon → Orange (0)">0</td><td class="" title="Muskmelon → Papaya (0)">0</td><td class="" title="Muskmelon → Pigeon pea (0)">0</td><td class="" title="Muskmelon → Pomegranate (0)">0</td><td class="" title="Muskmelon → Rice (0)">0</td><td class="" title="Muskmelon → Watermelon (0)">0</td>
+</tr><tr><th scope="row">Orange</th>
+<td class="" title="Orange → Apple (0)">0</td><td class="" title="Orange → Banana (0)">0</td><td class="" title="Orange → Black gram (0)">0</td><td class="" title="Orange → Gram (Chickpea) (0)">0</td><td class="" title="Orange → Coconut (0)">0</td><td class="" title="Orange → Coffee (0)">0</td><td class="" title="Orange → Cotton (0)">0</td><td class="" title="Orange → Grapes (0)">0</td><td class="" title="Orange → Jute (0)">0</td><td class="" title="Orange → Kidney beans (0)">0</td><td class="" title="Orange → Lentil (0)">0</td><td class="" title="Orange → Maize (0)">0</td><td class="" title="Orange → Mango (0)">0</td><td class="" title="Orange → Moth beans (0)">0</td><td class="" title="Orange → Mung bean (0)">0</td><td class="" title="Orange → Muskmelon (0)">0</td><td class="hit" title="Orange → Orange (14)">14</td><td class="" title="Orange → Papaya (0)">0</td><td class="" title="Orange → Pigeon pea (0)">0</td><td class="" title="Orange → Pomegranate (0)">0</td><td class="" title="Orange → Rice (0)">0</td><td class="" title="Orange → Watermelon (0)">0</td>
+</tr><tr><th scope="row">Papaya</th>
+<td class="" title="Papaya → Apple (0)">0</td><td class="" title="Papaya → Banana (0)">0</td><td class="" title="Papaya → Black gram (0)">0</td><td class="" title="Papaya → Gram (Chickpea) (0)">0</td><td class="" title="Papaya → Coconut (0)">0</td><td class="" title="Papaya → Coffee (0)">0</td><td class="" title="Papaya → Cotton (0)">0</td><td class="" title="Papaya → Grapes (0)">0</td><td class="" title="Papaya → Jute (0)">0</td><td class="" title="Papaya → Kidney beans (0)">0</td><td class="" title="Papaya → Lentil (0)">0</td><td class="" title="Papaya → Maize (0)">0</td><td class="" title="Papaya → Mango (0)">0</td><td class="" title="Papaya → Moth beans (0)">0</td><td class="" title="Papaya → Mung bean (0)">0</td><td class="" title="Papaya → Muskmelon (0)">0</td><td class="" title="Papaya → Orange (0)">0</td><td class="hit" title="Papaya → Papaya (23)">23</td><td class="" title="Papaya → Pigeon pea (0)">0</td><td class="" title="Papaya → Pomegranate (0)">0</td><td class="" title="Papaya → Rice (0)">0</td><td class="" title="Papaya → Watermelon (0)">0</td>
+</tr><tr><th scope="row">Pigeon pea</th>
+<td class="" title="Pigeon pea → Apple (0)">0</td><td class="" title="Pigeon pea → Banana (0)">0</td><td class="" title="Pigeon pea → Black gram (0)">0</td><td class="" title="Pigeon pea → Gram (Chickpea) (0)">0</td><td class="" title="Pigeon pea → Coconut (0)">0</td><td class="" title="Pigeon pea → Coffee (0)">0</td><td class="" title="Pigeon pea → Cotton (0)">0</td><td class="" title="Pigeon pea → Grapes (0)">0</td><td class="" title="Pigeon pea → Jute (0)">0</td><td class="" title="Pigeon pea → Kidney beans (0)">0</td><td class="" title="Pigeon pea → Lentil (0)">0</td><td class="" title="Pigeon pea → Maize (0)">0</td><td class="" title="Pigeon pea → Mango (0)">0</td><td class="" title="Pigeon pea → Moth beans (0)">0</td><td class="" title="Pigeon pea → Mung bean (0)">0</td><td class="" title="Pigeon pea → Muskmelon (0)">0</td><td class="" title="Pigeon pea → Orange (0)">0</td><td class="" title="Pigeon pea → Papaya (0)">0</td><td class="hit" title="Pigeon pea → Pigeon pea (23)">23</td><td class="" title="Pigeon pea → Pomegranate (0)">0</td><td class="" title="Pigeon pea → Rice (0)">0</td><td class="" title="Pigeon pea → Watermelon (0)">0</td>
+</tr><tr><th scope="row">Pomegranate</th>
+<td class="" title="Pomegranate → Apple (0)">0</td><td class="" title="Pomegranate → Banana (0)">0</td><td class="" title="Pomegranate → Black gram (0)">0</td><td class="" title="Pomegranate → Gram (Chickpea) (0)">0</td><td class="" title="Pomegranate → Coconut (0)">0</td><td class="" title="Pomegranate → Coffee (0)">0</td><td class="" title="Pomegranate → Cotton (0)">0</td><td class="" title="Pomegranate → Grapes (0)">0</td><td class="" title="Pomegranate → Jute (0)">0</td><td class="" title="Pomegranate → Kidney beans (0)">0</td><td class="" title="Pomegranate → Lentil (0)">0</td><td class="" title="Pomegranate → Maize (0)">0</td><td class="" title="Pomegranate → Mango (0)">0</td><td class="" title="Pomegranate → Moth beans (0)">0</td><td class="" title="Pomegranate → Mung bean (0)">0</td><td class="" title="Pomegranate → Muskmelon (0)">0</td><td class="" title="Pomegranate → Orange (0)">0</td><td class="" title="Pomegranate → Papaya (0)">0</td><td class="" title="Pomegranate → Pigeon pea (0)">0</td><td class="hit" title="Pomegranate → Pomegranate (23)">23</td><td class="" title="Pomegranate → Rice (0)">0</td><td class="" title="Pomegranate → Watermelon (0)">0</td>
+</tr><tr><th scope="row">Rice</th>
+<td class="" title="Rice → Apple (0)">0</td><td class="" title="Rice → Banana (0)">0</td><td class="" title="Rice → Black gram (0)">0</td><td class="" title="Rice → Gram (Chickpea) (0)">0</td><td class="" title="Rice → Coconut (0)">0</td><td class="" title="Rice → Coffee (0)">0</td><td class="" title="Rice → Cotton (0)">0</td><td class="" title="Rice → Grapes (0)">0</td><td class="miss" title="Rice → Jute (2)">2</td><td class="" title="Rice → Kidney beans (0)">0</td><td class="" title="Rice → Lentil (0)">0</td><td class="" title="Rice → Maize (0)">0</td><td class="" title="Rice → Mango (0)">0</td><td class="" title="Rice → Moth beans (0)">0</td><td class="" title="Rice → Mung bean (0)">0</td><td class="" title="Rice → Muskmelon (0)">0</td><td class="" title="Rice → Orange (0)">0</td><td class="" title="Rice → Papaya (0)">0</td><td class="" title="Rice → Pigeon pea (0)">0</td><td class="" title="Rice → Pomegranate (0)">0</td><td class="hit" title="Rice → Rice (17)">17</td><td class="" title="Rice → Watermelon (0)">0</td>
+</tr><tr><th scope="row">Watermelon</th>
+<td class="" title="Watermelon → Apple (0)">0</td><td class="" title="Watermelon → Banana (0)">0</td><td class="" title="Watermelon → Black gram (0)">0</td><td class="" title="Watermelon → Gram (Chickpea) (0)">0</td><td class="" title="Watermelon → Coconut (0)">0</td><td class="" title="Watermelon → Coffee (0)">0</td><td class="" title="Watermelon → Cotton (0)">0</td><td class="" title="Watermelon → Grapes (0)">0</td><td class="" title="Watermelon → Jute (0)">0</td><td class="" title="Watermelon → Kidney beans (0)">0</td><td class="" title="Watermelon → Lentil (0)">0</td><td class="" title="Watermelon → Maize (0)">0</td><td class="" title="Watermelon → Mango (0)">0</td><td class="" title="Watermelon → Moth beans (0)">0</td><td class="" title="Watermelon → Mung bean (0)">0</td><td class="" title="Watermelon → Muskmelon (0)">0</td><td class="" title="Watermelon → Orange (0)">0</td><td class="" title="Watermelon → Papaya (0)">0</td><td class="" title="Watermelon → Pigeon pea (0)">0</td><td class="" title="Watermelon → Pomegranate (0)">0</td><td class="" title="Watermelon → Rice (0)">0</td><td class="hit" title="Watermelon → Watermelon (19)">19</td>
+</tr></tbody></table></div>
+<h3>Misclassifications</h3>
+<p><span>Moth beans</span> → <span>Lentil</span> <b>(1)</b></p><p><span>Rice</span> → <span>Jute</span> <b>(2)</b></p>
+<details><summary>Metrics by crop</summary><div class="scroll" tabindex="0">
+<table><thead><tr><th>Crop</th><th>Precision</th><th>Recall</th><th>F1</th><th>Test rows</th></tr></thead><tbody>
+<tr><th scope="row">Apple</th><td>100.0%</td><td>100.0%</td><td>100.0%</td><td>23</td></tr><tr><th scope="row">Banana</th><td>100.0%</td><td>100.0%</td><td>100.0%</td><td>21</td></tr><tr><th scope="row">Black gram</th><td>100.0%</td><td>100.0%</td><td>100.0%</td><td>20</td></tr><tr><th scope="row">Gram (Chickpea)</th><td>100.0%</td><td>100.0%</td><td>100.0%</td><td>26</td></tr><tr><th scope="row">Coconut</th><td>100.0%</td><td>100.0%</td><td>100.0%</td><td>27</td></tr><tr><th scope="row">Coffee</th><td>100.0%</td><td>100.0%</td><td>100.0%</td><td>17</td></tr><tr><th scope="row">Cotton</th><td>100.0%</td><td>100.0%</td><td>100.0%</td><td>17</td></tr><tr><th scope="row">Grapes</th><td>100.0%</td><td>100.0%</td><td>100.0%</td><td>14</td></tr><tr><th scope="row">Jute</th><td>92.0%</td><td>100.0%</td><td>95.8%</td><td>23</td></tr><tr><th scope="row">Kidney beans</th><td>100.0%</td><td>100.0%</td><td>100.0%</td><td>20</td></tr><tr><th scope="row">Lentil</th><td>91.7%</td><td>100.0%</td><td>95.7%</td><td>11</td></tr><tr><th scope="row">Maize</th><td>100.0%</td><td>100.0%</td><td>100.0%</td><td>21</td></tr><tr><th scope="row">Mango</th><td>100.0%</td><td>100.0%</td><td>100.0%</td><td>19</td></tr><tr><th scope="row">Moth beans</th><td>100.0%</td><td>95.8%</td><td>97.9%</td><td>24</td></tr><tr><th scope="row">Mung bean</th><td>100.0%</td><td>100.0%</td><td>100.0%</td><td>19</td></tr><tr><th scope="row">Muskmelon</th><td>100.0%</td><td>100.0%</td><td>100.0%</td><td>17</td></tr><tr><th scope="row">Orange</th><td>100.0%</td><td>100.0%</td><td>100.0%</td><td>14</td></tr><tr><th scope="row">Papaya</th><td>100.0%</td><td>100.0%</td><td>100.0%</td><td>23</td></tr><tr><th scope="row">Pigeon pea</th><td>100.0%</td><td>100.0%</td><td>100.0%</td><td>23</td></tr><tr><th scope="row">Pomegranate</th><td>100.0%</td><td>100.0%</td><td>100.0%</td><td>23</td></tr><tr><th scope="row">Rice</th><td>100.0%</td><td>89.5%</td><td>94.4%</td><td>19</td></tr><tr><th scope="row">Watermelon</th><td>100.0%</td><td>100.0%</td><td>100.0%</td><td>19</td></tr>
+</tbody></table></div></details>
+</dialog>
+
+<dialog id="directory" aria-labelledby="directory-title">
+<div class="directory-body"><div class="row"><h2 id="directory-title">Crop directory</h2><button data-close aria-label="Close">✕</button></div>
+<p class="muted">Load a sample from any of the 22 trained crops to replace the current readings. Reference crops have no training data and cannot be predicted.</p>
+<input type="search" id="search" aria-label="Search crops" placeholder="Search by name, e.g. gram or bhindi" autofocus></div>
+<div id="list"></div></dialog>
+<dialog id="contact" aria-labelledby="contact-title"><div class="row"><h2 id="contact-title">Contact</h2><button data-close aria-label="Close">✕</button></div>
+<p><b>Rahul Singh</b><br>CropWise developer</p>
+<p>Have feedback or a crop dataset to share?</p>
+<div class="links"><a target="_blank" rel="noopener noreferrer" href="https://github.com/rahulsingh-csit">GitHub ↗</a><a target="_blank" rel="noopener noreferrer" href="https://linkedin.com/in/rahul-singh-65a146196">LinkedIn ↗</a></div></dialog>
+<dialog id="confirm" aria-labelledby="confirm-title"><h2 id="confirm-title">Exit CropWise?</h2><p>This clears your readings and result. Your theme preference stays saved.</p>
+<div class="pair"><button data-close autofocus>Cancel</button><button class="primary" id="end">Clear and exit</button></div></dialog>
+<dialog id="instructions" aria-labelledby="guide">
+<div class="row"><h2 id="guide">How it works</h2><button type="button" onclick="this.closest('dialog').close()" aria-label="Close">✕</button></div>
+<p><b>1. Enter seven readings.</b> Use the nutrient scale in the training CSV. The dataset does not specify N, P and K units or the period for rainfall.</p>
+<p><b>2. Try a sample.</b> “Use sample data” fills in the rice example and replaces any current entries.</p>
+<p><b>3. Get a recommendation.</b> Your Random Forest model selects one of 22 crops. This is a prediction based on the dataset, not an estimate of yield.</p>
+</dialog>
+<script src="model.js"></script><script src="predict.js"></script><script>
+const form = document.getElementById('readings');
+const inputs = form.querySelectorAll('input');
+const answer = document.getElementById('answer');
+const byId = id => document.getElementById(id);
+const crops = [["Apple", "", [24.0, 128.0, 196.0, 5.521466996, 22.75088787, 90.69489172, 110.4317855]], ["Banana", "", [91.0, 94.0, 46.0, 6.149934034, 29.36792366, 76.24900101, 92.82840911]], ["Bitter gourd", "Karela", null], ["Black gram", "Urad", [56.0, 79.0, 15.0, 7.454532137, 29.48439992, 63.19915325, 71.89090748]], ["Bottle gourd", "Lauki · Ghiya", null], ["Coconut", "", [18.0, 30.0, 29.0, 6.4200187170000005, 26.762749300000007, 92.86056895, 224.5903664]], ["Coffee", "", [91.0, 21.0, 26.0, 7.261313694, 26.33377983, 57.36469955, 191.6549412]], ["Cotton", "", [133.0, 47.0, 24.0, 7.231324765, 24.40228894, 79.19732001, 90.8022356]], ["Garden pea", "Matar", null], ["Gram (Chickpea)", "Chana · Bengal gram", [40.0, 72.0, 77.0, 7.485996067, 17.02498456, 16.98861173, 88.55123143]], ["Grapes", "", [24.0, 130.0, 195.0, 6.112305667, 29.99677232, 81.54156612, 67.12534492]], ["Jute", "", [89.0, 47.0, 38.0, 6.002524871, 25.52468965, 72.24850829, 151.8869972]], ["Kidney beans", "Rajma", [13.0, 60.0, 25.0, 5.68597166, 17.13692774, 20.59541693, 128.256862]], ["Ladyfinger", "Okra · Bhindi", null], ["Lentil", "Masoor", [32.0, 76.0, 15.0, 7.604110177000001, 28.05153602, 63.49802189, 43.35795377]], ["Maize", "Makka · Corn", [71.0, 54.0, 16.0, 5.7499144210000015, 22.61359953, 63.69070564, 87.75953857]], ["Mango", "", [2.0, 40.0, 27.0, 5.954626604, 29.73770045, 47.54885174, 90.09586854]], ["Moth beans", "Matki", [3.0, 49.0, 18.0, 3.692863601, 27.91095209, 64.70930606, 32.67891866]], ["Mung bean", "Moong", [19.0, 55.0, 20.0, 7.18530147, 27.43329405, 87.80507732, 54.73367631]], ["Muskmelon", "", [115.0, 17.0, 55.0, 6.776533055, 27.57826922, 94.11878202, 28.08253201]], ["Mustard", "Sarson", null], ["Orange", "", [22.0, 30.0, 12.0, 6.3540067439999985, 15.78144173, 92.51077745, 119.035002]], ["Papaya", "", [61.0, 68.0, 50.0, 6.7932454170000005, 35.21462816, 91.49725058, 243.0745066]], ["Peanut", "Groundnut · Moongphali", null], ["Pigeon pea", "Arhar · Toor", [3.0, 72.0, 24.0, 6.03160778, 36.51268371, 57.92887167, 122.6539694]], ["Pomegranate", "", [2.0, 24.0, 38.0, 5.922935513, 24.55981624, 91.63536236, 111.9684622]], ["Potato", "Aloo", null], ["Pumpkin", "Kaddu", null], ["Rice", "Dhan · Paddy", [90.0, 42.0, 43.0, 6.502985292000001, 20.87974371, 82.00274423, 202.9355362]], ["Ridge gourd", "Turai", null], ["Tomato", "Tamatar", null], ["Watermelon", "", [119.0, 25.0, 51.0, 6.283818329, 26.47330219, 80.92254421, 53.65742581]], ["Wheat", "Gehun", null]];
+const words={"Home": ["होम", "హోమ్", "ہوم", "முகப்பு"], "Crops": ["फ़सलें", "పంటలు", "فصلیں", "பயிர்கள்"], "Performance": ["प्रदर्शन", "పనితీరు", "کارکردگی", "செயல்திறன்"], "Contact": ["संपर्क", "సంప్రదించండి", "رابطہ", "தொடர்பு"], "How it works": ["यह कैसे काम करता है", "ఇది ఎలా పనిచేస్తుంది", "یہ کیسے کام کرتا ہے", "இது எப்படி வேலை செய்கிறது"], "Exit": ["बाहर जाएँ", "నిష్క్రమించండి", "باہر نکلیں", "வெளியேறு"], "Light mode": ["लाइट मोड", "లైట్ మోడ్", "لائٹ موڈ", "வெளிர் முறை"], "Dark mode": ["डार्क मोड", "డార్క్ మోడ్", "ڈارک موڈ", "இருண்ட முறை"], "Language": ["भाषा", "భాష", "زبان", "மொழி"], "Crop recommendation": ["फ़सल सुझाव", "పంట సిఫార్సు", "فصل کی تجویز", "பயிர் பரிந்துரை"], "What should you grow?": ["आप कौन सी फ़सल उगाएँ?", "మీరు ఏ పంట పండించాలి?", "آپ کون سی فصل اگائیں؟", "எந்தப் பயிரை வளர்க்கலாம்?"], "Enter your soil and weather readings to find the closest match among 22 crops.": ["22 फ़सलों में से सबसे उपयुक्त फ़सल जानने के लिए मिट्टी और मौसम के आँकड़े भरें।", "22 పంటల్లో అనువైన పంటను తెలుసుకోవడానికి నేల, వాతావరణ వివరాలు నమోదు చేయండి.", "22 فصلوں میں سے موزوں ترین فصل جاننے کے لیے مٹی اور موسم کی تفصیلات درج کریں۔", "22 பயிர்களில் பொருத்தமானதை அறிய மண் மற்றும் வானிலை அளவுகளை உள்ளிடுங்கள்."], "Field readings": ["खेत के आँकड़े", "పొలం వివరాలు", "کھیت کی پیمائشیں", "வயல் அளவுகள்"], "Use sample data": ["नमूना भरें", "నమూనా వాడండి", "نمونہ بھریں", "மாதிரியைப் பயன்படுத்து"], "Soil conditions": ["मिट्टी की स्थिति", "నేల పరిస్థితులు", "مٹی کی حالت", "மண் நிலை"], "Weather conditions": ["मौसम की स्थिति", "వాతావరణ పరిస్థితులు", "موسم کی حالت", "வானிலை நிலை"], "Nitrogen": ["नाइट्रोजन", "నత్రజని", "نائٹروجن", "தழைச்சத்து"], "Phosphorus": ["फॉस्फोरस", "భాస్వరం", "فاسفورس", "மணிச்சத்து"], "Potassium": ["पोटैशियम", "పొటాషియం", "پوٹاشیم", "சாம்பல் சத்து"], "Soil pH": ["मिट्टी का pH", "నేల pH", "مٹی کا پی ایچ", "மண்ணின் pH"], "Temperature": ["तापमान", "ఉష్ణోగ్రత", "درجہ حرارت", "வெப்பநிலை"], "Humidity": ["आर्द्रता", "గాలిలో తేమ", "ہوا میں نمی", "காற்றின் ஈரப்பதம்"], "Rainfall": ["वर्षा", "వర్షపాతం", "بارش", "மழையளவு"], "Clear fields": ["सभी मान हटाएँ", "వివరాలు తొలగించండి", "تمام خانے خالی کریں", "அளவுகளை அழி"], "Get recommendation": ["फ़सल का सुझाव पाएँ", "పంట సిఫార్సు పొందండి", "فصل کی تجویز حاصل کریں", "பரிந்துரையைப் பெறு"], "For learning and planning. Check local soil and climate conditions before planting.": ["सीखने और योजना बनाने के लिए। बुवाई से पहले स्थानीय मिट्टी और जलवायु की जाँच करें।", "అభ్యాసం, ప్రణాళిక కోసం. విత్తే ముందు స్థానిక నేల, వాతావరణాన్ని పరిశీలించండి.", "سیکھنے اور منصوبہ بندی کے لیے۔ بوائی سے پہلے مقامی مٹی اور آب و ہوا کا جائزہ لیں۔", "கற்றலுக்கும் திட்டமிடலுக்கும் மட்டும். விதைக்கும் முன் உள்ளூர் மண்ணையும் காலநிலையையும் சரிபார்க்கவும்."], "Crop matches": ["उपयुक्त फ़सलें", "అనువైన పంటలు", "موزوں فصلیں", "பொருத்தமான பயிர்கள்"], "Edit readings": ["मान बदलें", "వివరాలు మార్చండి", "پیمائشیں بدلیں", "அளவுகளை மாற்று"], "Try another crop": ["दूसरी फ़सल आज़माएँ", "మరో పంట ప్రయత్నించండి", "دوسری فصل آزمائیں", "வேறு பயிரை முயலுங்கள்"], "Top match": ["पहली पसंद", "మొదటి ఎంపిక", "بہترین انتخاب", "முதல் தேர்வு"], "Rank": ["स्थान", "స్థానం", "درجہ", "தரவரிசை"], "Up to three crops are shown, ranked by Random Forest probability. Zero scores are omitted. These scores do not estimate harvest success.": ["मॉडल की संभावना के अनुसार अधिकतम तीन फ़सलें दिखाई जाती हैं। शून्य अंक वाली फ़सलें नहीं दिखतीं। ये अंक अच्छी पैदावार की संभावना नहीं बताते।", "మోడల్ సంభావ్యత ప్రకారం గరిష్ఠంగా మూడు పంటలు చూపిస్తాం. సున్నా స్కోర్లు చూపించం. ఇవి దిగుబడి అంచనాలు కావు.", "ماڈل کے امکان کے مطابق زیادہ سے زیادہ تین فصلیں دکھائی جاتی ہیں۔ صفر اسکور شامل نہیں۔ یہ اسکور فصل کی کامیابی کا اندازہ نہیں ہیں۔", "மாதிரியின் நிகழ்தகவு அடிப்படையில் அதிகபட்சம் மூன்று பயிர்கள் காட்டப்படும். பூஜ்ய மதிப்புகள் தவிர்க்கப்படும். இவை விளைச்சல் மதிப்பீடுகள் அல்ல."], "Why {crop}? · SHAP explanation": ["{crop} क्यों? · SHAP विश्लेषण", "{crop} ఎందుకు? · SHAP వివరణ", "{crop} کیوں؟ · SHAP وضاحت", "ஏன் {crop}? · SHAP விளக்கம்"], "Reference score": ["औसत संदर्भ स्कोर", "సగటు సూచన స్కోరు", "اوسط حوالہ اسکور", "சராசரி அடிப்படை மதிப்பு"], "Your score": ["आपके आँकड़ों पर स्कोर", "మీ వివరాలపై స్కోరు", "آپ کی پیمائشوں کا اسکور", "உங்கள் அளவுகளுக்கான மதிப்பு"], "Each bar shows the change in percentage points. Left lowers the score, right raises it.": ["हर पट्टी प्रतिशत अंकों में बदलाव दिखाती है। बाईं ओर कमी, दाईं ओर बढ़ोतरी।", "ప్రతి పట్టీ శాతం పాయింట్ల మార్పును చూపిస్తుంది. ఎడమవైపు తగ్గుదల, కుడివైపు పెరుగుదల.", "ہر پٹی فی صد پوائنٹس میں تبدیلی دکھاتی ہے۔ بائیں طرف کمی اور دائیں طرف اضافہ ہے۔", "ஒவ்வொரு பட்டையும் சதவீதப் புள்ளி மாற்றத்தைக் காட்டுகிறது. இடப்புறம் குறைவு, வலப்புறம் உயர்வு."], "Interventional SHAP compares all 128 combinations of the seven features against 64 training rows. The bars explain the model’s score. They do not establish cause and effect.": ["SHAP सात कारकों के सभी 128 संयोजनों की तुलना प्रशिक्षण के 64 नमूनों से करता है। यह मॉडल के अंक समझाता है, कारण सिद्ध नहीं करता।", "SHAP ఏడు లక్షణాల 128 కలయికలను 64 శిక్షణ నమూనాలతో పోలుస్తుంది. ఇది స్కోరును వివరిస్తుంది. కారణాన్ని నిరూపించదు.", "SHAP سات عوامل کے 128 مجموعوں کا 64 تربیتی نمونوں سے موازنہ کرتا ہے۔ یہ اسکور کی وضاحت ہے، سبب کا ثبوت نہیں۔", "SHAP ஏழு காரணிகளின் 128 சேர்க்கைகளை 64 பயிற்சி மாதிரிகளுடன் ஒப்பிடுகிறது. இது மாதிரியின் மதிப்பை விளக்குகிறது. காரணத்தை நிரூபிக்காது."], "Check your readings": ["अपने आँकड़े जाँचें", "వివరాలు తనిఖీ చేయండి", "پیمائشیں جانچیں", "அளவுகளைச் சரிபார்க்கவும்"], "Enter seven valid numbers.": ["सात सही संख्याएँ भरें।", "ఏడు సరైన సంఖ్యలు నమోదు చేయండి.", "سات درست اعداد درج کریں۔", "ஏழு சரியான எண்களை உள்ளிடவும்."], "Check nutrients and rainfall (nonnegative), humidity (0–100%) and pH (0–14).": ["पोषक तत्व और वर्षा ऋणात्मक न हों। आर्द्रता 0–100% और pH 0–14 रखें।", "పోషకాలు, వర్షపాతం సున్నా కంటే తక్కువ కాకూడదు. తేమ 0–100%, pH 0–14 ఉండాలి.", "غذائی اجزا اور بارش منفی نہ ہوں۔ نمی 0–100% اور پی ایچ 0–14 رکھیں۔", "ஊட்டச்சத்தும் மழையும் பூஜ்யத்துக்குக் கீழ் இருக்கக்கூடாது. ஈரப்பதம் 0–100%, pH 0–14 ஆக இருக்க வேண்டும்."], "Check the magnitude of your readings.": ["संख्याएँ बहुत बड़ी हैं। जाँचें।", "విలువలు చాలా పెద్దవి. తనిఖీ చేయండి.", "اعداد بہت بڑے ہیں۔ دوبارہ دیکھیں۔", "மதிப்புகள் மிக அதிகம். சரிபார்க்கவும்."], "Outlier": ["प्रशिक्षण सीमा से बाहर: {fields}। अनुमान कम भरोसेमंद हो सकता है।", "శిక్షణ పరిధి వెలుపల: {fields}. అంచనా నమ్మదగినది కాకపోవచ్చు.", "تربیتی حد سے باہر: {fields}۔ اندازہ کم قابل اعتماد ہو سکتا ہے۔", "பயிற்சி வரம்புக்கு வெளியே: {fields}. கணிப்பு நம்பகமற்றதாக இருக்கலாம்."], "Apple": ["सेब", "ఆపిల్", "سیب", "ஆப்பிள்"], "Banana": ["केला", "అరటి", "کیلا", "வாழை"], "Bitter gourd": ["करेला", "కాకరకాయ", "کریلا", "பாகற்காய்"], "Black gram": ["उड़द", "మినుములు", "ماش", "உளுந்து"], "Bottle gourd": ["लौकी", "సొరకాయ", "لوکی", "சுரைக்காய்"], "Coconut": ["नारियल", "కొబ్బరి", "ناریل", "தேங்காய்"], "Coffee": ["कॉफ़ी", "కాఫీ", "کافی", "காபி"], "Cotton": ["कपास", "పత్తి", "کپاس", "பருத்தி"], "Garden pea": ["मटर", "బఠానీ", "مٹر", "பட்டாணி"], "Gram (Chickpea)": ["चना", "శనగ", "چنا", "கொண்டைக்கடலை"], "Grapes": ["अंगूर", "ద్రాక్ష", "انگور", "திராட்சை"], "Jute": ["जूट", "జనపనార", "پٹ سن", "சணல்"], "Kidney beans": ["राजमा", "రాజ్మా", "راجما", "ராஜ்மா"], "Ladyfinger": ["भिंडी", "బెండకాయ", "بھنڈی", "வெண்டைக்காய்"], "Lentil": ["मसूर", "మసూర్ పప్పు", "مسور", "மசூர் பருப்பு"], "Maize": ["मक्का", "మొక్కజొన్న", "مکئی", "மக்காச்சோளம்"], "Mango": ["आम", "మామిడి", "آم", "மாம்பழம்"], "Moth beans": ["मोठ", "మోత్ బీన్స్", "موٹھ", "மோத் பயறு"], "Mung bean": ["मूंग", "పెసలు", "مونگ", "பச்சைப்பயறு"], "Muskmelon": ["खरबूजा", "ఖర్బూజా", "خربوزہ", "முலாம்பழம்"], "Mustard": ["सरसों", "ఆవాలు", "سرسوں", "கடுகு"], "Orange": ["संतरा", "నారింజ", "سنگترہ", "ஆரஞ்சு"], "Papaya": ["पपीता", "బొప్పాయి", "پپیتا", "பப்பாளி"], "Peanut": ["मूंगफली", "వేరుశనగ", "مونگ پھلی", "நிலக்கடலை"], "Pigeon pea": ["अरहर", "కందులు", "ارہر", "துவரை"], "Pomegranate": ["अनार", "దానిమ్మ", "انار", "மாதுளை"], "Potato": ["आलू", "బంగాళాదుంప", "آلو", "உருளைக்கிழங்கு"], "Pumpkin": ["कद्दू", "గుమ్మడికాయ", "کدو", "பூசணிக்காய்"], "Rice": ["धान", "వరి", "دھان", "நெல்"], "Ridge gourd": ["तुरई", "బీరకాయ", "توری", "பீர்க்கங்காய்"], "Tomato": ["टमाटर", "టమాటా", "ٹماٹر", "தக்காளி"], "Watermelon": ["तरबूज", "పుచ్చకాయ", "تربوز", "தர்பூசணி"], "Wheat": ["गेहूँ", "గోధుమ", "گندم", "கோதுமை"], "Crop directory": ["फ़सल सूची", "పంటల జాబితా", "فصلوں کی فہرست", "பயிர்ப் பட்டியல்"], "Load a sample from any of the 22 trained crops to replace the current readings. Reference crops have no training data and cannot be predicted.": ["22 फ़सलों में से किसी का नमूना भरने पर पुराने मान बदल जाएँगे। केवल जानकारी वाली फ़सलों का अनुमान उपलब्ध नहीं है।", "22 పంటల్లో ఒక నమూనాను ఎంచుకుంటే పాత వివరాలు మారుతాయి. సమాచారం కోసం ఉన్న పంటలకు అంచనా లేదు.", "22 فصلوں کا کوئی نمونہ منتخب کرنے سے موجودہ اعداد بدل جائیں گے۔ صرف معلومات والی فصلوں کی پیش گوئی دستیاب نہیں۔", "22 பயிர்களில் ஒன்றின் மாதிரியைத் தேர்ந்தெடுத்தால் அளவுகள் மாறும். தகவலுக்கு மட்டும் உள்ள பயிர்களுக்குக் கணிப்பு இல்லை."], "Search crops": ["फ़सल खोजें", "పంటలను వెతకండి", "فصل تلاش کریں", "பயிரைத் தேடுங்கள்"], "Load sample": ["नमूना भरें", "నమూనా వాడండి", "نمونہ بھریں", "மாதிரியை ஏற்று"], "Reference only": ["केवल जानकारी", "సమాచారం మాత్రమే", "صرف معلومات", "தகவலுக்கு மட்டும்"], "No crops found. Try another name.": ["फ़सल नहीं मिली। दूसरा नाम खोजें।", "పంట దొరకలేదు. మరో పేరు ప్రయత్నించండి.", "فصل نہیں ملی۔ دوسرا نام آزمائیں۔", "பயிர் கிடைக்கவில்லை. வேறு பெயரை முயலவும்."], "{crop} sample loaded. Select Get recommendation to run the model.": ["{crop} का नमूना भर दिया है। अब फ़सल का सुझाव पाएँ।", "{crop} నమూనా నింపాం. పంట సిఫార్సు పొందండి.", "{crop} کا نمونہ بھر دیا گیا۔ اب فصل کی تجویز حاصل کریں۔", "{crop} மாதிரி ஏற்றப்பட்டது. இப்போது பரிந்துரையைப் பெறுங்கள்."], "Close": ["बंद करें", "మూసివేయండి", "بند کریں", "மூடு"], "CropWise developer": ["CropWise डेवलपर", "CropWise డెవలపర్", "CropWise ڈویلپر", "CropWise உருவாக்குநர்"], "Have feedback or a crop dataset to share?": ["सुझाव या फ़सल के आँकड़े साझा करना चाहते हैं?", "సూచనలు లేదా పంటల డేటా పంచుకుంటారా?", "رائے یا فصلوں کا ڈیٹا دینا چاہتے ہیں؟", "கருத்துகள் அல்லது பயிர் தரவைப் பகிர விரும்புகிறீர்களா?"], "Email Rahul ↗": ["राहुल को ईमेल करें ↗", "రాహుల్‌కు ఈమెయిల్ ↗", "راہل کو ای میل کریں ↗", "ராகுலுக்கு மின்னஞ்சல் ↗"], "Exit CropWise?": ["CropWise से बाहर जाएँ?", "CropWise నుండి నిష్క్రమించాలా?", "CropWise سے باہر نکلیں؟", "CropWise இலிருந்து வெளியேறவா?"], "This clears your readings and result. Your theme preference stays saved.": ["आँकड़े और परिणाम मिट जाएँगे। भाषा और थीम सुरक्षित रहेंगी।", "వివరాలు, ఫలితం తొలగుతాయి. భాష, థీమ్ అలాగే ఉంటాయి.", "اعداد اور نتیجہ مٹ جائیں گے۔ زبان اور تھیم محفوظ رہیں گے۔", "அளவுகளும் முடிவும் அழியும். மொழியும் தோற்றமும் சேமிக்கப்படும்."], "Cancel": ["रद्द करें", "రద్దు చేయండి", "منسوخ کریں", "ரத்து செய்"], "Clear and exit": ["मिटाकर बाहर जाएँ", "తొలగించి నిష్క్రమించండి", "صاف کرکے باہر نکلیں", "அழித்து வெளியேறு"], "Session ended": ["सत्र समाप्त", "సెషన్ ముగిసింది", "نشست ختم ہوئی", "அமர்வு முடிந்தது"], "Your readings have been cleared. You can close this tab or start again.": ["आँकड़े मिटा दिए गए हैं। टैब बंद करें या फिर शुरू करें।", "వివరాలు తొలగించాం. ట్యాబ్ మూసివేయండి లేదా మళ్లీ ప్రారంభించండి.", "اعداد مٹا دیے گئے۔ ٹیب بند کریں یا دوبارہ شروع کریں۔", "அளவுகள் அழிக்கப்பட்டன. தாவலை மூடலாம் அல்லது மீண்டும் தொடங்கலாம்."], "Start again": ["फिर शुरू करें", "మళ్లీ ప్రారంభించండి", "دوبارہ شروع کریں", "மீண்டும் தொடங்கு"], "1. Enter seven readings.": ["1. सात मान भरें।", "1. ఏడు విలువలు నమోదు చేయండి.", "1۔ سات اعداد درج کریں۔", "1. ஏழு அளவுகளை உள்ளிடுங்கள்."], "Use the nutrient scale in the training CSV. The dataset does not specify N, P and K units or the period for rainfall.": ["CSV का पैमाना अपनाएँ। इसमें N, P, K की इकाइयाँ और वर्षा की अवधि नहीं दी गई हैं।", "CSV కొలమానం వాడండి. N, P, K ప్రమాణాలు, వర్షపాత కాలం అందులో లేవు.", "CSV کا پیمانہ استعمال کریں۔ اس میں N، P، K کی اکائیاں اور بارش کی مدت درج نہیں۔", "CSV அளவுகோலைப் பயன்படுத்தவும். N, P, K அலகுகளும் மழைக்கால அளவும் தரப்படவில்லை."], "2. Try a sample.": ["2. नमूना आज़माएँ।", "2. నమూనా ప్రయత్నించండి.", "2۔ نمونہ آزمائیں۔", "2. மாதிரியை முயலுங்கள்."], "“Use sample data” fills in the rice example and replaces any current entries.": ["नमूना भरें दबाने पर धान के मान पुराने मानों की जगह लेंगे।", "నమూనా వాడండి నొక్కితే పాత వివరాల స్థానంలో వరి విలువలు వస్తాయి.", "نمونہ بھرنے پر موجودہ اعداد کی جگہ دھان کے اعداد آئیں گے۔", "மாதிரியைப் பயன்படுத்தினால் தற்போதைய அளவுகள் நெல் மாதிரியால் மாற்றப்படும்."], "3. Get a recommendation.": ["3. सुझाव पाएँ।", "3. సిఫార్సు పొందండి.", "3۔ تجویز حاصل کریں۔", "3. பரிந்துரையைப் பெறுங்கள்."], "Your Random Forest model selects one of 22 crops. This is a prediction based on the dataset, not an estimate of yield.": ["मॉडल 22 फ़सलों में से सुझाव देता है। यह पैदावार का अनुमान नहीं है।", "మోడల్ 22 పంటల్లో సూచిస్తుంది. ఇది దిగుబడి అంచనా కాదు.", "ماڈل 22 فصلوں میں سے تجویز دیتا ہے۔ یہ پیداوار کا تخمینہ نہیں۔", "மாதிரி 22 பயிர்களிலிருந்து பரிந்துரைக்கிறது. இது விளைச்சல் கணிப்பு அல்ல."], "Model performance": ["मॉडल का प्रदर्शन", "మోడల్ పనితీరు", "ماڈل کی کارکردگی", "மாதிரி செயல்திறன்"], "Training rows": ["प्रशिक्षण नमूने", "శిక్షణ నమూనాలు", "تربیتی نمونے", "பயிற்சி மாதிரிகள்"], "Test rows": ["परीक्षण नमूने", "పరీక్ష నమూనాలు", "آزمائشی نمونے", "சோதனை மாதிரிகள்"], "Accuracy": ["सटीकता", "ఖచ్చితత్వం", "درستگی", "துல்லியம்"], "Macro precision": ["औसत प्रिसीजन", "సగటు ప్రెసిషన్", "اوسط پریسیژن", "சராசரி துல்லிய விகிதம்"], "Macro recall": ["औसत रिकॉल", "సగటు రీకాల్", "اوسط ریکال", "சராசரி மீட்பு விகிதம்"], "Macro F1": ["औसत F1", "సగటు F1", "اوسط F1", "சராசரி F1"], "Correct predictions": ["सही अनुमान", "సరైన అంచనాలు", "درست پیش گوئیاں", "சரியான கணிப்புகள்"], "Macro scores give each crop equal weight.": ["औसत में हर फ़सल को बराबर महत्व मिलता है।", "సగటులో ప్రతి పంటకు సమాన ప్రాధాన్యం ఉంటుంది.", "اوسط میں ہر فصل کا وزن برابر ہے۔", "சராசரியில் ஒவ்வொரு பயிருக்கும் சம எடை உண்டு."], "One 80/20 random split with seed 42. Field performance may differ.": ["डेटा 80/20 में बाँटा गया है (सीड 42)। खेत में नतीजे बदल सकते हैं।", "డేటా విభజన 80/20 (సీడ్ 42). పొలంలో ఫలితాలు మారవచ్చు.", "ڈیٹا کی تقسیم 80/20 ہے (سیڈ 42)۔ کھیت میں نتائج مختلف ہو سکتے ہیں۔", "தரவுப் பிரிவு 80/20 (விதை 42). வயலில் முடிவுகள் மாறலாம்."], "Confusion matrix": ["भ्रम मैट्रिक्स", "కన్ఫ్యూజన్ మ్యాట్రిక్స్", "کنفیوژن میٹرکس", "குழப்ப அணி"], "Rows show actual crops and columns show predictions. Green marks correct predictions, amber marks errors. Scroll to view all crops.": ["पंक्तियों में असली फ़सल, स्तंभों में अनुमान हैं। हरा सही है, नारंगी गलत। सभी फ़सलों के लिए स्क्रॉल करें।", "వరుసల్లో అసలు పంటలు, నిలువు వరుసల్లో అంచనాలు. ఆకుపచ్చ సరైనది, నారింజ తప్పు. అన్నీ చూడటానికి స్క్రోల్ చేయండి.", "قطاروں میں اصل فصلیں اور کالموں میں اندازے ہیں۔ سبز درست اور نارنجی غلط ہے۔ سب دیکھنے کے لیے اسکرول کریں۔", "வரிசைகளில் உண்மைப் பயிர்கள், நெடுவரிசைகளில் கணிப்புகள். பச்சை சரி, ஆரஞ்சு தவறு. அனைத்தையும் காண உருட்டவும்."], "Actual ↓": ["वास्तविक ↓", "అసలు ↓", "اصل ↓", "உண்மை ↓"], "Misclassifications": ["गलत अनुमान", "తప్పుడు అంచనాలు", "غلط پیش گوئیاں", "தவறான கணிப்புகள்"], "Metrics by crop": ["फ़सलवार आँकड़े", "పంటల వారీగా ఫలితాలు", "فصل وار نتائج", "பயிர்வாரி முடிவுகள்"], "Crop": ["फ़सल", "పంట", "فصل", "பயிர்"], "Precision": ["प्रिसीजन", "ప్రెసిషన్", "پریسیژن", "துல்லிய விகிதம்"], "Recall": ["रिकॉल", "రీకాల్", "ریکال", "மீட்பு விகிதம்"], "Example": ["उदा.", "ఉదా.", "مثلاً", "உதா."]};
+Object.assign(words,{"Use my location": ["मेरी लोकेशन इस्तेमाल करें", "నా స్థానాన్ని వాడండి", "میرا مقام استعمال کریں", "என் இருப்பிடத்தைப் பயன்படுத்து"], "Shares your approximate location with Open-Meteo to fill current temperature, humidity and rain for the last 30 complete days.": ["वर्तमान तापमान, नमी और पिछले 30 पूरे दिनों की वर्षा भरने के लिए आपका अनुमानित स्थान Open-Meteo से साझा होगा।", "ప్రస్తుత ఉష్ణోగ్రత, తేమ, గత 30 పూర్తి రోజుల వర్షపాతం కోసం మీ సుమారు స్థానం Open-Meteoతో పంచుకుంటాం.", "موجودہ درجہ حرارت، نمی اور گزشتہ 30 مکمل دنوں کی بارش کے لیے آپ کا اندازاً مقام Open-Meteo کو بھیجا جائے گا۔", "தற்போதைய வெப்பநிலை, ஈரப்பதம் மற்றும் கடந்த 30 முழு நாட்களின் மழையளவைப் பெற உங்கள் தோராயமான இருப்பிடம் Open-Meteo உடன் பகிரப்படும்."], "The training data has no rainfall period. Review the 30-day estimate before predicting.": ["प्रशिक्षण डेटा में वर्षा की अवधि नहीं दी गई है। सुझाव लेने से पहले 30 दिनों का अनुमान जाँचें।", "శిక్షణ డేటాలో వర్షపాత కాలం లేదు. అంచనాకు ముందు 30 రోజుల విలువను తనిఖీ చేయండి.", "تربیتی ڈیٹا میں بارش کی مدت درج نہیں۔ پیش گوئی سے پہلے 30 دنوں کا تخمینہ دیکھیں۔", "பயிற்சித் தரவில் மழைக்கான காலம் குறிப்பிடப்படவில்லை. கணிப்புக்கு முன் 30 நாள் மதிப்பைச் சரிபார்க்கவும்."], "Finding your location…": ["स्थान खोज रहे हैं…", "మీ స్థానం తెలుసుకుంటున్నాం…", "آپ کا مقام تلاش ہو رہا ہے…", "இருப்பிடம் கண்டறியப்படுகிறது…"], "Fetching weather…": ["मौसम के आँकड़े ला रहे हैं…", "వాతావరణ వివరాలు పొందుతున్నాం…", "موسم کی تفصیلات حاصل ہو رہی ہیں…", "வானிலைத் தரவு பெறப்படுகிறது…"], "Weather updated": ["मौसम अपडेट हुआ", "వాతావరణం నవీకరించబడింది", "موسم کی معلومات تازہ ہو گئیں", "வானிலை புதுப்பிக்கப்பட்டது"], "Allow location in browser settings or enter the weather manually.": ["ब्राउज़र सेटिंग में स्थान की अनुमति दें या मौसम के आँकड़े खुद भरें।", "బ్రౌజర్ సెట్టింగ్‌లలో స్థానానికి అనుమతి ఇవ్వండి లేదా వివరాలు మీరే నమోదు చేయండి.", "براؤزر کی ترتیبات میں مقام کی اجازت دیں یا موسم خود درج کریں۔", "உலாவியில் இருப்பிட அனுமதி வழங்கவும் அல்லது வானிலைத் தரவை நீங்களே உள்ளிடவும்."], "Turn on device location and try again, or enter readings manually.": ["डिवाइस का स्थान चालू करके दोबारा प्रयास करें या खुद भरें।", "స్థాన సేవలను ఆన్ చేసి మళ్లీ ప్రయత్నించండి లేదా వివరాలను మీరే నమోదు చేయండి.", "آلے کی لوکیشن آن کرکے دوبارہ کوشش کریں یا خود درج کریں۔", "இருப்பிடச் சேவையை இயக்கி மீண்டும் முயலவும் அல்லது நீங்களே உள்ளிடவும்."], "Location requires HTTPS or localhost. You can enter the readings manually.": ["स्थान के लिए HTTPS या localhost चाहिए। आप खुद आँकड़े भर सकते हैं।", "స్థానం కోసం HTTPS లేదా localhost అవసరం. వివరాలు మీరే నమోదు చేయవచ్చు.", "مقام کے لیے HTTPS یا localhost ضروری ہے۔ اعداد خود درج کر سکتے ہیں۔", "இருப்பிடத்திற்கு HTTPS அல்லது localhost தேவை. அளவுகளை நீங்களே உள்ளிடலாம்."], "Weather unavailable. Retry or enter readings manually.": ["मौसम उपलब्ध नहीं है। दोबारा प्रयास करें या खुद भरें।", "వాతావరణ వివరాలు అందుబాటులో లేవు. మళ్లీ ప్రయత్నించండి లేదా మీరే నమోదు చేయండి.", "موسم دستیاب نہیں۔ دوبارہ کوشش کریں یا خود درج کریں۔", "வானிலை கிடைக்கவில்லை. மீண்டும் முயலவும் அல்லது நீங்களே உள்ளிடவும்."]});
+const languages=['en','hi','te','ur','ta'];
+const selector=byId('language');
+let locale='en', loadedCrop='';
+try{const saved=localStorage.getItem('cropwise-language'); if(languages.includes(saved)) locale=saved;}catch{}
+const tr=key=>locale==='en'?key:(words[key]?.[languages.indexOf(locale)-1]||key);
+const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+const texts=[];
+while(walker.nextNode()){
+  const node=walker.currentNode;
+  if(node.parentElement.closest('script,style,select,#theme,#list,#notice'))continue;
+  const key=node.data.trim();
+  if(Object.hasOwn(words,key)||/^Rank [23]$/.test(key))texts.push([node,key,node.data]);
+}
+const attributes=[];
+for(const el of document.querySelectorAll('[aria-label], [title], img[alt]')){
+  for(const attr of ['aria-label','title','alt']){
+    if(el.hasAttribute(attr))attributes.push([el,attr,el.getAttribute(attr)]);
+  }
+}
+function labelText(key){
+  if(locale==='en')return key;
+  if(key.endsWith(' illustration'))return tr(key.slice(0,-13));
+  if(key.startsWith('Close'))return tr('Close');
+  if(key.includes('matrix')||key.includes('counts'))return tr('Confusion matrix');
+  if(key==='Prediction result')return tr('Crop matches');
+  const pair=key.match(/^(.+) → (.+) (\(\d+\))$/);
+  if(pair)return tr(pair[1])+' → '+tr(pair[2])+' '+pair[3];
+  return tr(key);
+}
+function showNotice(){
+ byId('notice').textContent=loadedCrop?tr('{crop} sample loaded. Select Get recommendation to run the model.').replace('{crop}',tr(loadedCrop)):'';
+}
+// Location is requested only after a tap. Never put coordinates in the form or storage.
+const weatherFields=['Temperature','Humidity','Rainfall'].map(k=>form.elements.namedItem(k));
+const locate=byId('locate'), submitButton=form.querySelector('button[type=submit]');
+let pending=null, weatherMessage='', weatherTime='';
+function showWeather(){
+  byId('weatherStatus').textContent=weatherMessage?tr(weatherMessage)+(weatherTime?' · '+weatherTime:''):'';
+  byId('weatherAction').textContent=tr(pending?'Cancel':'Use my location');
+  submitButton.disabled=!!pending;
+  locate.setAttribute('aria-busy',String(!!pending));
+}
+function stopWeather(message='',time=''){
+  const old=pending;
+  pending=null;
+  if(old){clearTimeout(old.timer);if(old.controller)old.controller.abort()}
+  weatherMessage=message; weatherTime=time;
+  showWeather();
+}
+function readWeather(data){
+  const {current:c,daily:d}=data;
+  if(!Number.isFinite(c.temperature_2m)||!Number.isFinite(c.relative_humidity_2m)||
+    c.relative_humidity_2m<0||c.relative_humidity_2m>100||typeof c.time!=='string'||
+    !Array.isArray(d.time)||d.time.length!==31||d.time[30]!==c.time.slice(0,10))throw Error('Missing data');
+  let total=0;
+  for(let i=0;i<30;i++){
+    if(Date.parse(d.time[i+1])-Date.parse(d.time[i])!==86400000)throw Error('Missing day');
+    for(const amount of [d.rain_sum[i],d.showers_sum[i]]){
+      if(!Number.isFinite(amount)||amount<0)throw Error('Incomplete rainfall');
+      total+=amount;
+    }
+  }
+  return [c.temperature_2m,c.relative_humidity_2m,Number(total.toFixed(2))];
+}
+const geoError='Turn on device location and try again, or enter readings manually.';
+const apiError='Weather unavailable. Retry or enter readings manually.';
+locate.onclick=()=>{
+  if(pending){stopWeather();return}
+  if(!window.isSecureContext){stopWeather('Location requires HTTPS or localhost. You can enter the readings manually.');return}
+  if(!navigator.geolocation){stopWeather(geoError);return}
+  const job={};
+  pending=job;
+  weatherTime='';
+  weatherMessage='Finding your location…';
+  showWeather();
+  job.timer=setTimeout(()=>{if(pending===job)stopWeather(geoError)},30000);
+  function failed(error){
+    if(pending===job)stopWeather(error.code===1?'Allow location in browser settings or enter the weather manually.':geoError);
+  }
+  async function found(position){
+    if(pending!==job)return;
+    clearTimeout(job.timer);
+    job.timer=setTimeout(()=>{if(pending===job)stopWeather(apiError)},15000);
+    weatherMessage='Fetching weather…';showWeather();
+    try{
+      const {latitude,longitude}=position.coords;
+      if(!Number.isFinite(latitude)||!Number.isFinite(longitude))throw Error('Invalid location');
+      const params=new URLSearchParams({
+        latitude:latitude.toFixed(2), longitude:longitude.toFixed(2),
+        current:'temperature_2m,relative_humidity_2m',daily:'rain_sum,showers_sum',
+        past_days:'30',forecast_days:'1',timezone:'auto'
+      });
+      job.controller=new AbortController();
+      const response=await fetch('https://api.open-meteo.com/v1/forecast?'+params,{
+        signal:job.controller.signal,credentials:'omit',referrerPolicy:'no-referrer'
+      });
+      if(!response.ok)throw Error('Service unavailable');
+      const data=await response.json(), values=readWeather(data);
+      if(pending!==job)return;
+      clearResult();
+      weatherFields.forEach((field,i)=>{field.value=values[i];field.setCustomValidity('')});
+      stopWeather('Weather updated',data.current.time.replace('T',' ')+' '+(data.timezone||''));
+    }catch(e){if(pending===job)stopWeather(apiError)}
+  }
+  try{navigator.geolocation.getCurrentPosition(found,failed,{enableHighAccuracy:false,maximumAge:300000,timeout:15000})}
+  catch(e){failed(e)}
+};
+weatherFields.forEach(field=>field.addEventListener('input',()=>stopWeather()));
+window.addEventListener('pagehide',()=>stopWeather());
+
+function translate(){
+  const root=document.documentElement;
+  root.lang=locale;
+  root.dir=locale==='ur'?'rtl':'ltr';
+  selector.value=locale;
+  document.title='CropWise | '+tr('Crop recommendation');
+  for(const [node,key,original] of texts){
+    const value=key.startsWith('Rank ')?tr('Rank')+' '+key.slice(-1):tr(key);
+    node.data=original.replace(key,value);
+  }
+  for(const [el,attr,key] of attributes)el.setAttribute(attr,labelText(key));
+  for(const input of inputs){
+    input.placeholder=(locale==='en'?'e.g.':tr('Example'))+' '+input.dataset.example;
+    input.setAttribute('aria-label',tr(input.dataset.field)+' '+input.nextElementSibling.textContent);
+    input.setCustomValidity('');
+  }
+  byId('search').placeholder=tr('Search crops');
+  const why=byId('why');
+  if(why)why.textContent=tr('Why {crop}? · SHAP explanation').replace('{crop}',tr(why.dataset.crop));
+  const alert=byId('outlier');
+  if(alert)alert.textContent=(locale==='en'?'Outside the training range for {fields}. Predictions may be unreliable.':tr('Outlier')).replace('{fields}',alert.dataset.fields.split('|').map(tr).join(locale==='ur'?'، ':', '));
+  theme(root.dataset.theme||'light');
+  showNotice();showWeather();
+  if(byId('directory').open)renderList();
+  if(!answer.hidden)renderScores();
+}
+selector.onchange=()=>{
+ locale=selector.value;
+ try{localStorage.setItem('cropwise-language',locale)}catch{}
+ translate();
+};
+inputs.forEach(i=>{
+ i.oninput=()=>i.setCustomValidity('');
+ i.oninvalid=()=>i.setCustomValidity(tr(i.validity.rangeOverflow||i.validity.rangeUnderflow?'Check nutrients and rainfall (nonnegative), humidity (0–100%) and pH (0–14).':'Enter seven valid numbers.'));
+});
+window.addEventListener('pageshow',()=>{selector.value=locale});
+
+function theme(mode){
+  document.documentElement.dataset.theme=mode;
+  const dark=mode==='dark';
+  const label=tr(dark?'Light mode':'Dark mode');
+  byId('theme').setAttribute('aria-label',label);
+  byId('theme').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+
+    (dark?'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/>':'<path d="M20 14A9 9 0 0 1 10 3a9 9 0 1 0 10 11Z"/>')+'</svg>'+label;
+}
+theme(document.documentElement.dataset.theme||'light');
+byId('theme').onclick=()=>{
+  const mode=document.documentElement.dataset.theme==='dark'?'light':'dark';
+  theme(mode);
+  try{localStorage.setItem('cropwise-theme',mode)}catch{}
+};
+function clearResult(){
+  cancelRun(); if(answer) answer.hidden=true;
+  loadedCrop='';showNotice();
+  if(location.pathname==='/predict') history.replaceState(null,'','/');
+}
+form.addEventListener('input',clearResult);
+function resetFields(){
+  stopWeather();
+  form.reset();
+  inputs.forEach(i=>{i.value='';i.defaultValue='';i.setCustomValidity('')});
+  clearResult();
+}
+function retry(){
+  resetFields();
+  form.scrollIntoView({block:'start'});
+  inputs[0].focus({preventScroll:true});
+}
+byId('clear').onclick=retry;
+translate();
+if(answer){
+  byId('retry').onclick=retry;
+  
+}
+function loadExample(values,name){
+  stopWeather();
+  clearResult();
+  inputs.forEach(i=>i.setCustomValidity(''));
+  inputs.forEach((i,j)=>i.value=values[j]);
+  loadedCrop=name;showNotice();
+  form.scrollIntoView({block:'nearest'});
+}
+byId('sample').onclick=()=>loadExample(Array.from(inputs,i=>i.dataset.example),'Rice');
+function renderList(){
+  const query=byId('search').value.trim().toLowerCase().replace('gaurd','gourd');
+  const list=byId('list');
+  list.replaceChildren();
+  for(const [name,alias,values] of crops){
+    if(!([name,alias,...words[name]].join(' ')).toLowerCase().includes(query)) continue;
+    const row=document.createElement('div');
+    row.className='entry';
+    const title=document.createElement('div');
+    title.textContent=tr(name);
+    const description=document.createElement('small');
+    description.dir='ltr';
+    description.textContent=locale==='en'?alias:name;
+    title.append(description);
+    const action=document.createElement(values?'button':'span');
+    action.textContent=tr(values?'Load sample':'Reference only');
+    if(values){
+      action.className='sample';
+      action.setAttribute('aria-label',tr('Load sample')+' '+tr(name));
+      action.onclick=()=>{byId('directory').close();loadExample(values,name)};
+    }
+    row.append(title,action);
+    list.append(row);
+  }
+  if(!list.children.length) list.textContent=tr('No crops found. Try another name.');
+  list.scrollTop=0;
+}
+byId('search').oninput=renderList;
+document.querySelectorAll('[data-open]').forEach(btn=>btn.onclick=()=>{
+  if(btn.dataset.open==='directory'){byId('search').value='';renderList()}
+  byId(btn.dataset.open).showModal();
+});
+document.querySelectorAll('[data-close]').forEach(btn=>btn.onclick=()=>btn.closest('dialog').close());
+byId('end').onclick=()=>{
+  byId('confirm').close();
+  resetFields();
+  if(answer) answer.remove();
+  byId('workspace').hidden=true;
+  byId('ended').hidden=false;
+  byId('exit').hidden=true;
+  document.querySelector('[data-open="directory"]').hidden=true;
+  byId('ended').querySelector('button').focus();
+};
+</script>
+
+<style>:root{--field:url("/static/field.webp")}</style>
+<script src="run.js"></script></body></html>
